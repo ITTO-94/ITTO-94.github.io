@@ -37,6 +37,23 @@ body{zoom:1.45;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans
 .ts-l{font-size:10px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;}
 .ts-v{font-size:26px;font-weight:700;font-family:'Rajdhani',sans-serif;}
 
+.psub-bar{display:flex;gap:4px;align-items:center;background:var(--bg2);border:1px solid var(--dim);border-radius:10px;padding:5px;margin:4px 0 14px;}
+.psub-btn{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:8px 16px;border-radius:7px;cursor:pointer;}
+.psub-btn:hover{color:var(--text2);}
+.psub-btn.on{background:var(--card,#fff);color:var(--text2);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.psub-beta{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:1px;color:var(--gold);padding:0 8px;}
+.pov{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start;}
+.pov-l .posrec-grid{grid-template-columns:repeat(3,1fr) !important;}
+.pov-l .radar-card{margin-bottom:14px;}
+.pov-l{min-width:0;} .pov-r{min-width:0;}
+.pov-l [style*="width:90px"]{width:58px !important;}
+.pov-l [style*="width:50px"]{width:42px !important;}
+.pov-l [style*="width:46px"]{width:38px !important;}
+@media (max-width:768px){
+  .pov{grid-template-columns:1fr;}
+  .psub-btn{padding:8px 10px;font-size:12px;flex:1;}
+  .psub-beta{display:none;}
+}
 .two-col{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start;}
 .half-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}
 .card{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(30,43,58,.06);}
@@ -1062,6 +1079,37 @@ function phFocus(){ var e=document.querySelector('.ph-art[data-fx]'); if(!e) ret
   var x=Math.max(W-sw,Math.min(0,W*0.5-fx*sw)), y=Math.max(H-sh,Math.min(0,H*(mob?0.42:0.4)-fy*sh));
   e.style.backgroundSize=Math.round(sw)+'px '+Math.round(sh)+'px'; e.style.backgroundPosition=Math.round(x)+'px '+Math.round(y)+'px'; }
 window.addEventListener('resize', function(){ phFocus(); });
+// ── 선수 탭 미니탭 (베타: PSUB_BETA 에 있는 선수만) — 종합 / 분석 리포트 / 어워드 / 비교 ──
+var PSUB_BETA = ['이또'];
+var PSUB = 'ov';
+var PSUB_TABS = [['ov','종합'],['rep','분석 리포트'],['aw','어워드'],['cmp','비교']];
+function setPSub(k){
+  PSUB=k;
+  PSUB_TABS.forEach(function(t){
+    var p=document.getElementById('psub-'+t[0]), b=document.getElementById('psubb-'+t[0]);
+    if(p) p.style.display = t[0]===k ? '' : 'none';
+    if(b) b.classList.toggle('on', t[0]===k);
+  });
+  if(k==='ov') setTimeout(function(){ phFocus(); calToEnd(); },0);
+}
+function calToEnd(){ var c=document.querySelectorAll('.cal-scroll'); for(var i=0;i<c.length;i++) c[i].scrollLeft=c[i].scrollWidth; }
+function playerSubTabsHtml(name, html, MK, posFilter){
+  var pos={}; MK.forEach(function(m){ pos[m[0]]=m[1]; });
+  var order=MK.map(function(m){return m[0];});
+  function seg(k){ var i=order.indexOf(k); return html.slice(pos[k], pos[order[i+1]]); }
+  var head = html.slice(0, pos['_open1']);
+  var bar = '<div class="psub-bar">'+PSUB_TABS.map(function(t){
+    return '<button id="psubb-'+t[0]+'" class="psub-btn'+(PSUB===t[0]?' on':'')+'" onclick="setPSub(\''+t[0]+'\')">'+t[1]+'</button>';
+  }).join('')+'<span class="psub-beta">BETA</span></div>';
+  function pane(k, inner){ return '<div id="psub-'+k+'" class="psub-pane"'+(PSUB===k?'':' style="display:none"')+'>'+inner+'</div>'; }
+  var ov = '<div class="pov"><div class="pov-l">'+seg('posrec')+seg('most')+seg('radar')+seg('cal')+'</div>'+
+           '<div class="pov-r">'+recentGamesHtml(name, posFilter, 20)+'</div></div>';
+  var rep = '<div class="two-col"><div>'+seg('report')+seg('basic')+seg('detail')+seg('form')+seg('scout')+'</div>'+
+            '<div>'+seg('elo')+seg('cp')+seg('dur')+'</div></div>';
+  var aw  = seg('pb')+seg('fun')+seg('badges');
+  var cmp = '<div class="two-col pcmp"><div>'+seg('duo')+seg('rival')+'</div><div>'+seg('similar')+seg('botduo')+'</div></div>';
+  return head + bar + pane('ov',ov) + pane('rep',rep) + pane('aw',aw) + pane('cmp',cmp);
+}
 function renderPlayer() {
   var name = document.getElementById('pSel').value;
   var selPos = document.getElementById('posSel').value;
@@ -1135,8 +1183,11 @@ function renderPlayer() {
     '</div></div>'+
     '</div>';
 
+  var MK=[]; function M(k){ MK.push([k,html.length]); }
+  M('_open1');
   html += '<div class="two-col"><div>';
 
+  M('report');
   // ── 선수 분석 리포트 (서술형 분석글 + 폼/베스트/꿀조합) ──
   (function(){
     var report = analyzeePlayer(name);
@@ -1193,6 +1244,7 @@ function renderPlayer() {
     html += '</div></div>';
   })();
 
+  M('posrec');
   // ── 포지션별 전적 (탭: 클릭 시 아래 기본 스탯·모스트·상세 지표가 해당 기준으로 전환) ──
   (function(){
     var rec = posRecord(name);
@@ -1200,7 +1252,7 @@ function renderPlayer() {
       return [ps, POS_KR[ps], rec[ps].g, rec[ps].w];
     }));
     html += '<div class="card fi fi1"><div class="ct">포지션별 전적 <span style="font-weight:400;color:var(--muted);margin-left:6px">탭 선택 시 아래 스탯이 해당 기준으로 표시</span></div>'+
-      '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">';
+      '<div class="posrec-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">';
     tabs.forEach(function(t){
       var key=t[0], label=t[1], g=t[2], w=t[3];
       var sel = PPOS===key;
@@ -1219,6 +1271,7 @@ function renderPlayer() {
     html += '</div></div>';
   })();
 
+  M('basic');
   // 기본 스탯
   html += '<div class="card fi fi1"><div class="ct">기본 스탯'+(posMode?' · '+POS_KR[PPOS]+' 기준':' · 전체 기준')+'</div>'+
     '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+
@@ -1234,10 +1287,11 @@ function renderPlayer() {
 
 
 
-  html += formCompareHtml(name, posMode?PPOS:null);
-  html += scoutingHtml(name, posMode?PPOS:null);
-  html += durationHtml(name);
+  M('form'); html += formCompareHtml(name, posMode?PPOS:null);
+  M('scout'); html += scoutingHtml(name, posMode?PPOS:null);
+  M('dur'); html += durationHtml(name);
 
+  M('most');
   // 모스트 챔피언 (ALL 행 + 최대 10개 + 클릭 시 맞라인 펼침)
   (function(){
     // 포지션 탭 기준: 해당 라인에서 쓴 챔프 전체 / 전체 탭: 모든 챔프 (제한 없음)
@@ -1281,6 +1335,7 @@ function renderPlayer() {
       '</div></div>';
   })();
 
+  M('detail');
   // 상세 지표 카드 그리드
   html += '<div class="card fi fi3"><div class="ct">상세 지표'+(posMode?' · '+POS_KR[PPOS]+' 기준 <span style="font-weight:400;color:var(--muted)">(등급·ELO는 전체 기준)</span>':' · 전체 기준')+'</div>';
   html += '<div class="stat-card-grid">';
@@ -1293,11 +1348,13 @@ function renderPlayer() {
   });
   html += '</div></div>';
 
-  html += recentGamesHtml(name, posMode?PPOS:null);
+  M('recent'); html += recentGamesHtml(name, posMode?PPOS:null);
+  M('_mid');
   html += '</div>';
 
   // 우측
   html += '<div>';
+  M('radar');
   // 레이더
   html += '<div class="radar-card fi"><div class="ct" style="display:flex;align-items:center">능력치 레이더 · '+pos+' 기준'+(r6?'<span style="font-weight:400;font-size:10px;color:var(--muted);margin-left:6px">같은 포지션 대비 백분위</span>':'')+' <span style="margin-left:auto;font-size:13px;font-family:Bebas Neue,sans-serif;letter-spacing:1px;color:'+og.c+'">'+og.g+' '+Math.round(total)+'pt</span></div>'+
     '<div style="display:flex;flex-direction:column;align-items:center;gap:12px">'+
@@ -1306,6 +1363,7 @@ function renderPlayer() {
     rKeys.map(function(cat,i){var sc=rVals[cat];var gr=r6?r6grade(sc):pgrd(sc, pgradeCuts()[cat]);return '<div class="gr-row" title="'+(r6?RADAR6_DESC[cat]+' · '+POS_KR[pos]+' 선수 대비 백분위':'')+'"><div class="gr-dot" style="background:'+rCols[i]+'"></div><div class="gr-cat">'+cat+'</div><div class="gr-bw"><div class="gr-bf" style="width:'+sc+'%;background:'+rCols[i]+';opacity:.7"></div></div><div class="gr-sc">'+Math.round(sc)+'</div><div class="gr-gd" style="color:'+gr.c+'">'+gr.g+'</div></div>';}).join('')+
     '</div></div></div>';
 
+  M('elo');
   // ELO 변동 (6각 레이더 아래)
   (function(){
       var ec = eloChartSvg(name, 320, 120, 10);
@@ -1316,8 +1374,9 @@ function renderPlayer() {
         '<span style="font-size:12px;font-weight:700;font-family:Rajdhani,sans-serif;color:'+ec.col+'">'+chgS+'</span></div>'+
         '<div style="display:flex;justify-content:center">'+ec.svg+'</div></div>';
   })();
-  html += similarHtml(name);
-  html += botDuoHtml(name);
+  M('similar'); html += similarHtml(name);
+  M('botduo'); html += botDuoHtml(name);
+  M('duo');
   // 듀오 전적 (최근 30경기, 같은 팀 기준)
   var duos = duoStats(name);
   if(duos.length){
@@ -1348,6 +1407,7 @@ function renderPlayer() {
     html += '<div class="card fi fi3"><div class="ct">워스트 듀오</div>'+worstBody+'</div>';
   }
 
+  M('rival');
   // 상대 전적 (천적 / 먹잇감)
   (function(){
     var rivals = rivalStats(name);
@@ -1372,6 +1432,7 @@ function renderPlayer() {
     html += '<div class="card fi fi3"><div class="ct" style="color:var(--red)">천적 · 상대전적 열세</div>'+nemBody+'</div>';
   })();
 
+  M('cp');
   // CP
   html += '<div class="card fi fi1"><div class="ct">CP · Carry Point</div><div class="cp-grid">'+
     '<div class="cp-box" style="border-color:rgba(200,155,60,.2)"><div class="cp-bar" style="background:var(--gold)"></div><div class="cpl">평균</div><div class="cpv" style="color:var(--gold)">'+p.cp_avg+'</div><div class="cpt" style="color:var(--muted)">AVG</div></div>'+
@@ -1379,12 +1440,14 @@ function renderPlayer() {
     '<div class="cp-box" style="border-color:rgba(207,68,68,.2)"><div class="cp-bar" style="background:var(--red)"></div><div class="cpl">최저</div><div class="cpv" style="color:var(--red)">'+p.cp_worst+'</div><div class="cpt" style="color:var(--red)">▼ WORST</div></div>'+
     '</div></div>';
 
-  html += '</div></div>';
-  html += personalBestsHtml(name);
-  html += funRecordsHtml(name);
-  html += myBadgesHtml(name);
-  html += calendarHtml(name);
-  document.getElementById('page-player').innerHTML = html; phFocus();
+  M('_close'); html += '</div></div>';
+  M('pb'); html += personalBestsHtml(name);
+  M('fun'); html += funRecordsHtml(name);
+  M('badges'); html += myBadgesHtml(name);
+  M('cal'); html += calendarHtml(name);
+  M('_end');
+  if(PSUB_BETA.indexOf(name)>=0) html = playerSubTabsHtml(name, html, MK, posMode?PPOS:null);
+  document.getElementById('page-player').innerHTML = html; phFocus(); calToEnd();
   setTimeout(function(){ drawRadar(rVals,rKeys,rCols); }, 30);
 }
 
@@ -1584,10 +1647,10 @@ function togglePsb(no){
   var e=document.getElementById('psb-'+no);
   if(e) e.style.display = e.style.display==='none' ? 'block' : 'none';
 }
-function recentGamesHtml(name, posFilter){
+function recentGamesHtml(name, posFilter, n){
   var all=playerRows(name);
   if(posFilter) all=all.filter(function(r){return r.p.pos===posFilter;});
-  var rows=all.slice(-10).reverse();
+  var rows=all.slice(-(n||10)).reverse();
   var title='최근 경기'+(posFilter?' · '+POS_KR[posFilter]:'');
   if(!rows.length) return '';
   var dist={S:0,A:0,B:0,C:0,D:0};
@@ -1612,7 +1675,7 @@ function recentGamesHtml(name, posFilter){
 
 // ── ⑤ 출석 캘린더 ──
 var CAL_YEAR=null;
-function setCalYear(y){ CAL_YEAR=y; var e=document.getElementById('calBox'); if(e) e.innerHTML=calendarInner(document.getElementById('calBox').getAttribute('data-name')); }
+function setCalYear(y){ CAL_YEAR=y; var e=document.getElementById('calBox'); if(e){ e.innerHTML=calendarInner(e.getAttribute('data-name')); calToEnd(); } }
 function parseD(s){ var a=s.split('.'); return new Date(+a[0], +a[1]-1, +a[2]); }   // 로컬(한국) 날짜로 생성 → 날짜 밀림 없음
 function dKey(dt){ return dt.getFullYear()+'.'+('0'+(dt.getMonth()+1)).slice(-2)+'.'+('0'+dt.getDate()).slice(-2); }
 function calendarInner(name){
@@ -1668,7 +1731,7 @@ function calendarInner(name){
   grid+='</div>';
   heldDays=heldDates.length;
   var rate=heldDays?Math.round(days/heldDays*100):0;
-  h+='<div style="overflow-x:auto;padding-bottom:4px"><div style="min-width:'+(weeks*(CELL+GAP)+24)+'px">'+months+grid+'</div></div>';
+  h+='<div class="cal-scroll" style="overflow-x:auto;padding-bottom:4px"><div style="min-width:'+(weeks*(CELL+GAP)+24)+'px">'+months+grid+'</div></div>';
   h+='<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:11px;color:var(--muted);align-items:center">'+
     '<span>참가 <b style="color:var(--text2)">'+days+'일</b></span>'+
     '<span>내전 열린 날 중 <b style="color:var(--text2)">'+rate+'%</b> ('+days+'/'+heldDays+')</span>'+
