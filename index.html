@@ -1099,7 +1099,9 @@ function phFocus(){ var e=document.querySelector('.ph-art[data-fx]'); if(!e) ret
 window.addEventListener('resize', function(){ phFocus(); });
 // ── 출석 캘린더 · 한 달 보기 (선수 탭 미니탭 종합용) ──
 var CAL_MONTH=null;   // 'YYYY.MM'
+var CAL_MONTH_FOR=null;
 function calMonthHtml(name){
+  if(CAL_MONTH_FOR!==name){ CAL_MONTH=null; CAL_MONTH_FOR=name; }   // 선수가 바뀌면 그 선수가 마지막으로 뛴 달부터
   return '<div class="card fi fi2"><div class="ct">📅 출석 캘린더 <span style="font-weight:400;color:var(--muted);margin-left:6px">칸을 누르거나 올리면 그날 전적</span></div>'+
     '<div id="calMBox" data-name="'+name+'">'+calMonthInner(name)+'</div></div>';
 }
@@ -1136,12 +1138,14 @@ function calMonthInner(name){
   h+='<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--muted)">'+
     '<span>이번 달 참가 <b style="color:var(--text2)">'+mDays+'일</b>'+(mHeld?' / 내전 '+mHeld+'일':'')+'</span>'+
     (mG?'<span><b style="color:var(--text2)">'+mG+'전 '+mW+'승 '+(mG-mW)+'패</b> ('+Math.round(mW/mG*100)+'%)</span>':'')+'</div>'+
+    (function(){ var hdAll=Object.keys(held).sort(), days=0, st=0, best=0; hdAll.forEach(function(d){ if(my[d]){ days++; st++; best=Math.max(best,st); } else st=0; });
+      return '<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--dim);font-size:10px;color:var(--muted)">통산 참가 <b style="color:var(--text2)">'+days+'일</b> · 내전 열린 날 중 <b style="color:var(--text2)">'+(hdAll.length?Math.round(days/hdAll.length*100):0)+'%</b> ('+days+'/'+hdAll.length+') · 최장 연속 <b style="color:var(--text2)">'+best+'회</b></div>'; })()+
     '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;font-size:10px;color:var(--muted)">'+
     '<span><i class="calm-lg w"></i>승 많음</span><span><i class="calm-lg l"></i>패 많음</span><span><i class="calm-lg miss"></i>불참</span></div>';
   return h;
 }
-// ── 선수 탭 미니탭 (베타: PSUB_BETA 에 있는 선수만) — 종합 / 분석 리포트 / 어워드 / 비교 ──
-var PSUB_BETA = ['이또'];
+// ── 선수 탭 미니탭 — 종합 / 분석 리포트 / 어워드 / 비교 (PSUB_BETA 에 이름 배열을 넣으면 그 선수만 적용) ──
+var PSUB_BETA = null;   // null = 모든 선수
 var PSUB = 'ov';
 var PSUB_TABS = [['ov','종합'],['rep','분석 리포트'],['aw','어워드'],['cmp','비교']];
 function setPSub(k){
@@ -1161,7 +1165,7 @@ function playerSubTabsHtml(name, html, MK, posFilter){
   var head = html.slice(0, pos['_open1']);
   var bar = '<div class="psub-bar">'+PSUB_TABS.map(function(t){
     return '<button id="psubb-'+t[0]+'" class="psub-btn'+(PSUB===t[0]?' on':'')+'" onclick="setPSub(\''+t[0]+'\')">'+t[1]+'</button>';
-  }).join('')+'<span class="psub-beta">BETA</span></div>';
+  }).join('')+'</div>';
   function pane(k, inner){ return '<div id="psub-'+k+'" class="psub-pane"'+(PSUB===k?'':' style="display:none"')+'>'+inner+'</div>'; }
   var ov = '<div class="pov"><div class="pov-l">'+seg('radar')+seg('most')+seg('posrec')+calMonthHtml(name)+'</div>'+
            '<div class="pov-r">'+recentGamesHtml(name, posFilter, 20)+'</div></div>';
@@ -1507,7 +1511,7 @@ function renderPlayer() {
   M('badges'); html += myBadgesHtml(name);
   M('cal'); html += calendarHtml(name);
   M('_end');
-  if(PSUB_BETA.indexOf(name)>=0) html = playerSubTabsHtml(name, html, MK, posMode?PPOS:null);
+  if(!PSUB_BETA || PSUB_BETA.indexOf(name)>=0) html = playerSubTabsHtml(name, html, MK, posMode?PPOS:null);
   document.getElementById('page-player').innerHTML = html; phFocus(); calToEnd();
   setTimeout(function(){ drawRadar(rVals,rKeys,rCols); }, 30);
 }
