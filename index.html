@@ -60,6 +60,8 @@ body{zoom:1.45;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans
 .prep-r .stat-card{padding:9px 6px !important;}
 .prep-r .sc-val{font-size:17px;}
 .prep-r .sc-label,.prep-r .sc-rank{font-size:9px;}
+.rsum{background:var(--bg2);border:1px solid var(--dim);border-radius:10px;padding:10px 14px 12px;margin-bottom:12px;}
+.rsum-t{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;}
 .pov{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start;}
 .pov-l .posrec-grid{grid-template-columns:repeat(3,1fr) !important;}
 .pov-l .radar-card{margin-bottom:14px;}
@@ -1712,6 +1714,26 @@ function togglePsb(no){
   var e=document.getElementById('psb-'+no);
   if(e) e.style.display = e.style.display==='none' ? 'block' : 'none';
 }
+// ── 최근 N경기 요약 (도넛 승률 · 평균 K/D/A · KDA · 킬관여) — 최근 경기 카드 위 ──
+function recentSummaryHtml(rows){
+  var g=rows.length; if(!g) return '';
+  var w=rows.filter(function(r){return r.p.team==='win';}).length, l=g-w, wr=Math.round(w/g*100);
+  var K=0,D=0,A=0,KP=0,kpN=0;
+  rows.forEach(function(r){ K+=r.p.k; D+=r.p.d; A+=r.p.a; if(r.tk){ KP+=(r.p.k+r.p.a)/r.tk; kpN++; } });
+  var ka=D?((K+A)/D).toFixed(2):'Perfect', kp=kpN?Math.round(KP/kpN*100):0;
+  var R=34, C=2*Math.PI*R, wl=C*w/g;
+  var donut='<svg width="92" height="92" viewBox="0 0 92 92" style="flex-shrink:0">'+
+    '<circle cx="46" cy="46" r="'+R+'" fill="none" stroke="#e05a5a" stroke-width="11"/>'+
+    (w?'<circle cx="46" cy="46" r="'+R+'" fill="none" stroke="#4f86d9" stroke-width="11" stroke-dasharray="'+wl.toFixed(1)+' '+(C-wl).toFixed(1)+'" transform="rotate(-90 46 46)"/>':'')+
+    '<text x="46" y="51" text-anchor="middle" font-size="15" font-weight="800" fill="#4f86d9" font-family="Rajdhani,sans-serif">'+wr+'%</text></svg>';
+  function f1(x){ return (x/g).toFixed(1); }
+  return '<div class="rsum">'+
+    '<div class="rsum-t">'+g+'전 '+w+'승 '+l+'패</div>'+
+    '<div style="display:flex;align-items:center;gap:18px">'+donut+
+    '<div><div style="font-size:12px;color:var(--muted);font-weight:600">'+f1(K)+' / <span style="color:var(--red)">'+f1(D)+'</span> / '+f1(A)+'</div>'+
+    '<div style="font-size:22px;font-weight:900;color:var(--text2);font-family:Rajdhani,sans-serif;line-height:1.2">'+ka+(ka==='Perfect'?'':' : 1')+'</div>'+
+    '<div style="font-size:12px;font-weight:700;color:var(--red)">킬관여 '+kp+'%</div></div></div></div>';
+}
 function recentGamesHtml(name, posFilter, n){
   var all=playerRows(name);
   if(posFilter) all=all.filter(function(r){return r.p.pos===posFilter;});
@@ -1723,6 +1745,7 @@ function recentGamesHtml(name, posFilter, n){
   var h='<div class="card fi fi1"><div class="ct">'+title+' <span style="font-weight:400;color:var(--muted);margin-left:6px">클릭하면 스코어보드 · 등급은 같은 포지션 경기 대비</span></div>'+
     '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:11px;color:var(--muted)">최근 '+rows.length+'판 등급 분포 '+
     ['S','A','B','C','D'].map(function(g){ return '<span style="display:inline-flex;align-items:center;gap:3px">'+gradeBadge(g,16)+'<b style="color:var(--text2)">'+dist[g]+'</b></span>'; }).join('')+'</div>';
+  if(n) h+=recentSummaryHtml(rows);
   rows.forEach(function(r){
     var p=r.p, gr=gameGrade(p.cp,p.pos), ma=gameMvpAce(r.g), win=p.team==='win';
     var tag = ma.mvp===name ? '<span style="font-size:9px;font-weight:900;color:#b8860f">👑 MVP</span>' : ma.ace===name ? '<span style="font-size:9px;font-weight:900;color:#75879b">🛡️ ACE</span>' : '';
