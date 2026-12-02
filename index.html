@@ -2719,7 +2719,8 @@ function sc2Agg(){
     var td={}, tk={}; g.players.forEach(function(p){ td[p.team]=(td[p.team]||0)+p.dmg; tk[p.team]=(tk[p.team]||0)+p.k; });
     var ag=apiG(g.no);
     g.players.forEach(function(p){
-      var key=p.name+'|'+p.pos, o=A[key]=A[key]||{name:p.name,pos:p.pos,g:0,ag:0,s:{},n:{}};
+      var key=p.name+'|'+p.pos, o=A[key]=A[key]||{name:p.name,pos:p.pos,g:0,ag:0,s:{},n:{},ch:{}};
+      o.ch[p.champ]=1;
       var m=g.durMin;
       function add(k,v){ if(typeof v!=='number'||isNaN(v)) return; o.s[k]=(o.s[k]||0)+v; o.n[k]=(o.n[k]||0)+1; }
       o.g++;
@@ -3096,7 +3097,28 @@ var RADAR6_W={
   ADC:{라인전:20,전투:25,오브젝트:15,시야:10,생존:20,다양성:10},
   SUP:{라인전:15,전투:20,오브젝트:15,시야:25,생존:15,다양성:10}
 };
-var RADAR6_DESC={라인전:'15분 골드·CS·경험치 차이',전투:'킬관여·팀 딜 비중·분당 딜·솔로킬 (서폿: 킬관여·CC·적 묶기·분당 딜)',오브젝트:'용·바론·전령 관여·포탑 딜·퍼블',시야:'분당 시야·와드 설치/제거·제어 와드',생존:'데스·사망 대기 시간 (탑·정글·서폿은 탱킹 효율 25% 포함)',다양성:'챔프폭 (판수 반영)'};
+var RADAR6_DESC={라인전:'15분 골드·CS·경험치 차이',전투:'킬관여·팀 딜 비중·분당 딜·솔로킬 (서폿: 킬관여·CC·적 묶기·분당 딜)',오브젝트:'용·바론·전령 관여·포탑 딜·퍼블',시야:'분당 시야·와드 설치/제거·제어 와드',생존:'데스·사망 대기 시간 (탑·정글·서폿은 탱킹 효율 25% 포함)',다양성:'이 포지션에서 쓴 챔프 수·판당 다른 챔프 비율 (같은 포지션 순위)'};
+// ── 레이더 '다양성' (포지션별): 그 포지션으로 뛴 판에서 쓴 챔피언만 센다 ──
+//  점수 = 풀 크기 50% (같은 포지션 최다 대비) + 판당 다른 챔프 비율 50% (같은 포지션 평균으로 C=5 수렴)
+//  → 같은 포지션 선수끼리 순위를 매겨 백분위로 (다른 5개 축과 같은 방식)
+var _DIVP={};
+function divPosRank(name,pos){
+  if(!_DIVP[pos]){
+    var A=sc2Agg(), minG=scoutMinG(pos);
+    var pool=Object.keys(A).map(function(k){return A[k];}).filter(function(o){ return o.pos===pos && o.g>=minG && !isHidden(o.name); });
+    pool.forEach(function(o){ o.cp_=Object.keys(o.ch).length; });
+    var maxPool=Math.max.apply(null,pool.map(function(o){return o.cp_;}))||1;
+    var avgR=pool.reduce(function(s,o){return s+o.cp_/o.g;},0)/(pool.length||1);
+    var rat=function(o){ return (o.cp_+5*avgR)/(o.g+5); };
+    var maxR=Math.max.apply(null,pool.map(rat))||1;
+    pool.forEach(function(o){ o.dv_=(o.cp_/maxPool*100)*0.5 + (rat(o)/maxR*100)*0.5; });
+    _DIVP[pos]=pool;
+  }
+  var pool=_DIVP[pos], me=null; pool.forEach(function(o){ if(o.name===name) me=o; });
+  if(!me) return null;
+  var better=pool.filter(function(o){ return o.dv_>me.dv_+1e-9; }).length;
+  return {pool:me.cp_, g:me.g, score:me.dv_, rank:better+1, total:pool.length, pct:pool.length>1?1-better/(pool.length-1):1};
+}
 var _R6={};
 function radar6(name){
   if(_R6[name]!==undefined) return _R6[name];
@@ -3111,7 +3133,7 @@ function radar6(name){
   });
   // 생존: 덜 죽기(데스·사망 대기) 75% + 탱킹 효율 25% — 탱킹 효율은 탑·정글·서폿만
   if(pos==='TOP'||pos==='JUG'||pos==='SUP'){ var te=sc2Rank(name,pos,'teff',true); if(te) o['생존']=Math.round(o['생존']*0.75+te.pct*100*0.25); }
-  o['다양성']=Math.round(calcCats(p,pos)['챔프폭']);
+  var dvr=divPosRank(name,pos); o['다양성']=dvr?Math.round(dvr.pct*100):50;
   _R6[name]=o; return o;
 }
 function r6grade(sc){ var g=sc>=90?'OP':sc>=75?'S':sc>=60?'A':sc>=45?'B':sc>=30?'C':sc>=15?'D':'F'; var st=GSTYLE[g]; return {g:g,c:st.c}; }
