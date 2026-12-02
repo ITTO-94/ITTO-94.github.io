@@ -3097,27 +3097,24 @@ var RADAR6_W={
   ADC:{라인전:20,전투:25,오브젝트:15,시야:10,생존:20,다양성:10},
   SUP:{라인전:15,전투:20,오브젝트:15,시야:25,생존:15,다양성:10}
 };
-var RADAR6_DESC={라인전:'15분 골드·CS·경험치 차이',전투:'킬관여·팀 딜 비중·분당 딜·솔로킬 (서폿: 킬관여·CC·적 묶기·분당 딜)',오브젝트:'용·바론·전령 관여·포탑 딜·퍼블',시야:'분당 시야·와드 설치/제거·제어 와드',생존:'데스·사망 대기 시간 (탑·정글·서폿은 탱킹 효율 25% 포함)',다양성:'이 포지션에서 쓴 챔프 수·판당 다른 챔프 비율 (같은 포지션 순위)'};
+var RADAR6_DESC={라인전:'15분 골드·CS·경험치 차이',전투:'킬관여·팀 딜 비중·분당 딜·솔로킬 (서폿: 킬관여·CC·적 묶기·분당 딜)',오브젝트:'용·바론·전령 관여·포탑 딜·퍼블',시야:'분당 시야·와드 설치/제거·제어 와드',생존:'데스·사망 대기 시간 (탑·정글·서폿은 탱킹 효율 25% 포함)',다양성:'이 포지션 챔프 폭 · 3판+ 챔프 1개, 2판 0.67, 1판 0.33 (같은 포지션 순위)'};
 // ── 레이더 '다양성' (포지션별): 그 포지션으로 뛴 판에서 쓴 챔피언만 센다 ──
-//  점수 = 풀 크기 50% (같은 포지션 최다 대비) + 판당 다른 챔프 비율 50% (같은 포지션 평균으로 C=5 수렴)
+//  점수 = 숙련 가중 챔프 수: 챔프마다 min(판수,3)/3 (1판 0.33 · 2판 0.67 · 3판+ 1) 을 더한 값
 //  → 같은 포지션 선수끼리 순위를 매겨 백분위로 (다른 5개 축과 같은 방식)
 var _DIVP={};
 function divPosRank(name,pos){
   if(!_DIVP[pos]){
     var A=sc2Agg(), minG=scoutMinG(pos);
+    var cnt={};
+    GAME_DETAILS.forEach(function(g){ g.players.forEach(function(p){ if(p.pos!==pos) return; var c=cnt[p.name]=cnt[p.name]||{}; c[p.champ]=(c[p.champ]||0)+1; }); });
     var pool=Object.keys(A).map(function(k){return A[k];}).filter(function(o){ return o.pos===pos && o.g>=minG && !isHidden(o.name); });
-    pool.forEach(function(o){ o.cp_=Object.keys(o.ch).length; });
-    var maxPool=Math.max.apply(null,pool.map(function(o){return o.cp_;}))||1;
-    var avgR=pool.reduce(function(s,o){return s+o.cp_/o.g;},0)/(pool.length||1);
-    var rat=function(o){ return (o.cp_+5*avgR)/(o.g+5); };
-    var maxR=Math.max.apply(null,pool.map(rat))||1;
-    pool.forEach(function(o){ o.dv_=(o.cp_/maxPool*100)*0.5 + (rat(o)/maxR*100)*0.5; });
+    pool.forEach(function(o){ var c=cnt[o.name]||{}; o.cp_=Object.keys(c).length; o.dv_=Object.keys(c).reduce(function(s,k){ return s+Math.min(c[k],3)/3; },0); });
     _DIVP[pos]=pool;
   }
   var pool=_DIVP[pos], me=null; pool.forEach(function(o){ if(o.name===name) me=o; });
   if(!me) return null;
   var better=pool.filter(function(o){ return o.dv_>me.dv_+1e-9; }).length;
-  return {pool:me.cp_, g:me.g, score:me.dv_, rank:better+1, total:pool.length, pct:pool.length>1?1-better/(pool.length-1):1};
+  return {pool:me.cp_, g:me.g, score:Math.round(me.dv_*10)/10, rank:better+1, total:pool.length, pct:pool.length>1?1-better/(pool.length-1):1};
 }
 var _R6={};
 function radar6(name){
