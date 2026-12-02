@@ -42,6 +42,24 @@ body{zoom:1.45;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans
 .psub-btn:hover{color:var(--text2);}
 .psub-btn.on{background:var(--card,#fff);color:var(--text2);box-shadow:0 1px 3px rgba(0,0,0,.08);}
 .psub-beta{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:1px;color:var(--gold);padding:0 8px;}
+.calm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.calm-dow{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding-bottom:2px;}
+.calm-dow.sun{color:var(--red);} .calm-dow.sat{color:var(--blue);}
+.calm-d{aspect-ratio:1/1;border-radius:7px;background:var(--bg2);border:1px solid var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);box-sizing:border-box;line-height:1.1;}
+.calm-d em{font-style:normal;font-size:9px;font-weight:800;margin-top:1px;}
+.calm-d.w{background:rgba(25,148,115,.85);border-color:transparent;color:#fff;}
+.calm-d.l{background:rgba(207,68,68,.8);border-color:transparent;color:#fff;}
+.calm-d.e{background:rgba(168,120,28,.75);border-color:transparent;color:#fff;}
+.calm-d.miss{background:var(--bg1);border:1.5px solid rgba(51,104,160,.5);color:var(--blue);}
+.calm-lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px;}
+.calm-lg.w{background:rgba(25,148,115,.85);} .calm-lg.l{background:rgba(207,68,68,.8);} .calm-lg.miss{background:var(--bg1);border:1.5px solid rgba(51,104,160,.5);box-sizing:border-box;}
+.prep-r [style*="grid-template-columns:repeat(4,1fr)"]{gap:6px !important;}
+.prep-r [style*="grid-template-columns:repeat(4,1fr)"]>div{padding:8px 6px !important;text-align:center;}
+.prep-r [style*="grid-template-columns:repeat(4,1fr)"]>div>div:last-child{font-size:16px !important;}
+.prep-r .stat-card-grid{grid-template-columns:repeat(3,1fr);gap:6px;}
+.prep-r .stat-card{padding:9px 6px !important;}
+.prep-r .sc-val{font-size:17px;}
+.prep-r .sc-label,.prep-r .sc-rank{font-size:9px;}
 .pov{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start;}
 .pov-l .posrec-grid{grid-template-columns:repeat(3,1fr) !important;}
 .pov-l .radar-card{margin-bottom:14px;}
@@ -1079,6 +1097,49 @@ function phFocus(){ var e=document.querySelector('.ph-art[data-fx]'); if(!e) ret
   var x=Math.max(W-sw,Math.min(0,W*0.5-fx*sw)), y=Math.max(H-sh,Math.min(0,H*(mob?0.42:0.4)-fy*sh));
   e.style.backgroundSize=Math.round(sw)+'px '+Math.round(sh)+'px'; e.style.backgroundPosition=Math.round(x)+'px '+Math.round(y)+'px'; }
 window.addEventListener('resize', function(){ phFocus(); });
+// ── 출석 캘린더 · 한 달 보기 (선수 탭 미니탭 종합용) ──
+var CAL_MONTH=null;   // 'YYYY.MM'
+function calMonthHtml(name){
+  return '<div class="card fi fi2"><div class="ct">📅 출석 캘린더 <span style="font-weight:400;color:var(--muted);margin-left:6px">칸을 누르거나 올리면 그날 전적</span></div>'+
+    '<div id="calMBox" data-name="'+name+'">'+calMonthInner(name)+'</div></div>';
+}
+function setCalMonth(d){
+  var a=CAL_MONTH.split('.'), dt=new Date(+a[0], +a[1]-1+d, 1);
+  CAL_MONTH=dt.getFullYear()+'.'+('0'+(dt.getMonth()+1)).slice(-2);
+  var e=document.getElementById('calMBox'); if(e) e.innerHTML=calMonthInner(e.getAttribute('data-name'));
+}
+function calMonthInner(name){
+  var held={}; GAMES.forEach(function(g){ held[g.date]=(held[g.date]||0)+1; });
+  var my={}; playerRows(name).forEach(function(r){ var o=my[r.date]=my[r.date]||{g:0,w:0,ch:[]}; o.g++; if(r.p.team==='win') o.w++; o.ch.push(r.p.champ); });
+  var hd=Object.keys(held).sort(), first=hd[0].slice(0,7), last=hd[hd.length-1].slice(0,7);
+  if(!CAL_MONTH || CAL_MONTH<first || CAL_MONTH>last){
+    var mine=Object.keys(my).sort(); CAL_MONTH=(mine.length?mine[mine.length-1]:hd[hd.length-1]).slice(0,7);
+  }
+  var a=CAL_MONTH.split('.'), Y=+a[0], Mo=+a[1]-1;
+  var start=new Date(Y,Mo,1), nd=new Date(Y,Mo+1,0).getDate(), off=(start.getDay()+6)%7;
+  var DOW=['월','화','수','목','금','토','일'];
+  var canPrev=CAL_MONTH>first, canNext=CAL_MONTH<last;
+  function arrow(d,on,t){ return '<span '+(on?'onclick="setCalMonth('+d+')"':'')+' style="cursor:'+(on?'pointer':'default')+';opacity:'+(on?1:.25)+';padding:2px 10px;border-radius:6px;background:var(--bg2);border:1px solid var(--dim);font-size:12px;font-weight:800;color:var(--text2)">'+t+'</span>'; }
+  var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+arrow(-1,canPrev,'‹')+
+    '<b style="font-size:14px;color:var(--text2)">'+Y+'년 '+(Mo+1)+'월</b>'+arrow(1,canNext,'›')+'</div>';
+  h+='<div class="calm-grid">'+DOW.map(function(d,i){ return '<div class="calm-dow'+(i===6?' sun':i===5?' sat':'')+'">'+d+'</div>'; }).join('');
+  for(var i=0;i<off;i++) h+='<div></div>';
+  var mDays=0, mG=0, mW=0, mHeld=0;
+  for(var d=1; d<=nd; d++){
+    var key=Y+'.'+('0'+(Mo+1)).slice(-2)+'.'+('0'+d).slice(-2), o=my[key], cls='calm-d', tip=key, sub='';
+    if(o){ var l=o.g-o.w; cls+=o.w>l?' w':o.w<l?' l':' e'; tip+=' · '+o.g+'판 '+o.w+'승 '+l+'패 · '+o.ch.join(', '); sub=o.w+'-'+l; mDays++; mG+=o.g; mW+=o.w; }
+    else if(held[key]){ cls+=' miss'; tip+=' · 내전 있었음 · 불참'; }
+    if(held[key]) mHeld++;
+    h+='<div class="'+cls+'" title="'+tip+'"><span>'+d+'</span>'+(sub?'<em>'+sub+'</em>':'')+'</div>';
+  }
+  h+='</div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--muted)">'+
+    '<span>이번 달 참가 <b style="color:var(--text2)">'+mDays+'일</b>'+(mHeld?' / 내전 '+mHeld+'일':'')+'</span>'+
+    (mG?'<span><b style="color:var(--text2)">'+mG+'전 '+mW+'승 '+(mG-mW)+'패</b> ('+Math.round(mW/mG*100)+'%)</span>':'')+'</div>'+
+    '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;font-size:10px;color:var(--muted)">'+
+    '<span><i class="calm-lg w"></i>승 많음</span><span><i class="calm-lg l"></i>패 많음</span><span><i class="calm-lg miss"></i>불참</span></div>';
+  return h;
+}
 // ── 선수 탭 미니탭 (베타: PSUB_BETA 에 있는 선수만) — 종합 / 분석 리포트 / 어워드 / 비교 ──
 var PSUB_BETA = ['이또'];
 var PSUB = 'ov';
@@ -1102,10 +1163,10 @@ function playerSubTabsHtml(name, html, MK, posFilter){
     return '<button id="psubb-'+t[0]+'" class="psub-btn'+(PSUB===t[0]?' on':'')+'" onclick="setPSub(\''+t[0]+'\')">'+t[1]+'</button>';
   }).join('')+'<span class="psub-beta">BETA</span></div>';
   function pane(k, inner){ return '<div id="psub-'+k+'" class="psub-pane"'+(PSUB===k?'':' style="display:none"')+'>'+inner+'</div>'; }
-  var ov = '<div class="pov"><div class="pov-l">'+seg('posrec')+seg('most')+seg('radar')+seg('cal')+'</div>'+
+  var ov = '<div class="pov"><div class="pov-l">'+seg('radar')+seg('most')+seg('posrec')+calMonthHtml(name)+'</div>'+
            '<div class="pov-r">'+recentGamesHtml(name, posFilter, 20)+'</div></div>';
-  var rep = '<div class="two-col"><div>'+seg('report')+seg('basic')+seg('detail')+seg('form')+seg('scout')+'</div>'+
-            '<div>'+seg('elo')+seg('cp')+seg('dur')+'</div></div>';
+  var rep = '<div class="two-col prep"><div>'+seg('report')+seg('form')+seg('scout')+'</div>'+
+            '<div class="prep-r">'+seg('elo')+seg('basic')+seg('detail')+seg('cp')+seg('dur')+'</div></div>';
   var aw  = seg('pb')+seg('fun')+seg('badges');
   var cmp = '<div class="two-col pcmp"><div>'+seg('duo')+seg('rival')+'</div><div>'+seg('similar')+seg('botduo')+'</div></div>';
   return head + bar + pane('ov',ov) + pane('rep',rep) + pane('aw',aw) + pane('cmp',cmp);
