@@ -27,6 +27,34 @@ body{zoom:1.45;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans
 .nsel{padding:6px 26px 6px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:12px;font-family:'IBM Plex Sans KR','Noto Sans KR',sans-serif;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%234a5a6e'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;}
 .nsel:focus{outline:none;border-color:var(--gold);}
 
+/* ═══ 겨울 · 크리스마스 테마 (12월) — 이 블록만 지우면 원래 테마로 돌아감 ═══ */
+:root{--xm-navy:#141d47;--xm-navy2:#22306b;--xm-red:#d42a35;--xm-green:#1e8a4c;--xm-snow:#eef3fa;}
+body{background:linear-gradient(180deg,#e7eef8 0%,#f1f5fb 320px,#f4f6fa 100%) fixed;}
+.nav{background:linear-gradient(180deg,var(--xm-navy) 0%,var(--xm-navy2) 100%);border-bottom:0;box-shadow:0 2px 0 #fff, 0 3px 10px rgba(20,29,71,.25);}
+.nav::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:10px;pointer-events:none;
+  background:radial-gradient(circle at 10px 5px,#ffc93c 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x,
+             radial-gradient(circle at 30px 5px,#3fd26a 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x,
+             radial-gradient(circle at 50px 5px,#5ea2ff 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x,
+             radial-gradient(circle at 70px 5px,#ff4d5a 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x;
+  filter:drop-shadow(0 0 3px rgba(255,220,120,.7));animation:xmTwinkle 2.4s ease-in-out infinite alternate;}
+@keyframes xmTwinkle{from{opacity:.7}to{opacity:1}}
+.logo{display:flex;align-items:center;gap:2px;}
+.logo-img{height:34px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));}
+.logo-gg{font-family:'Bebas Neue',sans-serif !important;font-size:18px !important;letter-spacing:1px !important;color:#ffc93c !important;opacity:1 !important;font-weight:400 !important;margin:10px 0 0 1px !important;}
+.nav-tab{color:#b9c4e4;}
+.nav-tab:hover{color:#fff;}
+.nav-tab.on{color:#ffc93c;border-bottom-color:#ffc93c;}
+.sel-label{color:#b9c4e4;}
+.nsel{background-color:rgba(255,255,255,.95);}
+.hero-logo{display:block;width:100%;max-width:380px;height:auto;margin:-6px auto 4px;filter:drop-shadow(0 6px 14px rgba(20,29,71,.18));}
+.card{position:relative;}
+/* 눈 내리는 효과 */
+.xm-snow{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;}
+.xm-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,150,200,.5);animation:xmFall linear infinite;}
+@keyframes xmFall{to{transform:translate3d(var(--dx,20px),105vh,0);}}
+@media (prefers-reduced-motion:reduce){.xm-snow{display:none;}.nav::after{animation:none;}}
+@media (max-width:768px){.logo-img{height:28px;}.logo-gg{font-size:15px !important;margin-top:8px !important;}.hero-logo{max-width:320px;}}
+
 /* PAGES */
 .page{display:none;max-width:1200px;margin:0 auto;padding:24px;}
 .page.on{display:block;}
@@ -370,7 +398,7 @@ body{zoom:1.45;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans
 <body>
 
 <div class="nav">
-  <div class="logo" onclick="showPage('news')">HUSH<span>.GG</span></div>
+  <div class="logo" onclick="showPage('news')"><img class="logo-img" src="assets/hush_header.webp" alt="HUSH"><span class="logo-gg">.GG</span></div>
   <div class="nav-tabs">
     <div class="nav-tab" onclick="showPage('scout')">🎮 오늘의 경기</div>
     <div class="nav-tab on" onclick="showPage('news')">📰 뉴스</div>
@@ -402,6 +430,8 @@ body{zoom:1.45;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans
   </div>
 </div>
 
+<div class="xm-snow" aria-hidden="true" id="xmSnow"></div>
+<script>(function(){var b=document.getElementById('xmSnow');if(!b)return;var h='';for(var i=0;i<38;i++){var sz=(Math.random()*4+2).toFixed(1),l=(Math.random()*100).toFixed(1),d=(Math.random()*10+9).toFixed(1),dl=(-Math.random()*20).toFixed(1),dx=Math.round(Math.random()*80-40);h+='<i style="left:'+l+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+d+'s;animation-delay:'+dl+'s;--dx:'+dx+'px;opacity:'+(Math.random()*.5+.4).toFixed(2)+'"></i>';}b.innerHTML=h;})();</script>
 <div class="page" id="page-scout"></div>
 <div class="page on" id="page-news"></div>
 <div class="page" id="page-summary"></div>
@@ -4927,7 +4957,7 @@ function renderScout(){
   var phase = mg.length ? '경기 종료 · '+mg.length+'경기 완료' : '경기 전 · 사전 분석';
   var md=(typeof MATCHDAY!=='undefined'&&MATCHDAY.power)?MATCHDAY.power:null;
   var h='';
-  h+='<div class="hero"><div class="hero-t">🎮 오늘의 경기</div>'+
+  h+='<div class="hero"><img class="hero-logo" src="assets/hush_logo.webp" alt="HUSH.GG Silent Night"><div class="hero-t">🎮 오늘의 경기</div>'+
     '<div class="hero-s"><b style="color:'+(mg.length?'var(--green)':'var(--gold)')+'">'+phase+'</b> · '+TEAMS.src+' · 총 '+GAMES.length+'게임 데이터 기준</div>'+
     '<button class="btn" style="margin-top:8px" onclick="scToggleEdit()">✏️ 팀 편집 / 링크 공유</button></div>';
   h+=editSection();
