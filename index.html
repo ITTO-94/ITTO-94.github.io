@@ -4583,15 +4583,17 @@ renderPlayer();
 // 새 멤버 op.gg 전적 링크 (오늘의 경기 카드 · 선수 탭에 버튼으로 표시)
 var OPGG_LINKS = {
   '수민': 'https://op.gg/ko/lol/summoners/kr/%EC%B8%84%EB%AF%B8%ED%8C%B8%20%ED%97%A4%EB%93%9C-0615',
-  '백호': 'https://op.gg/ko/lol/summoners/kr/%ED%99%8D%EA%B8%B8%EB%8F%99-1999'
+  '백호': 'https://op.gg/ko/lol/summoners/kr/%ED%99%8D%EA%B8%B8%EB%8F%99-1999',
+  '헨리': 'https://op.gg/ko/lol/summoners/kr/%ED%97%A8%20%EB%A6%AC-seo',
+  '윤경': 'https://op.gg/ko/lol/summoners/kr/BaMang-KR2'
 };
 var MATCHDAY = {
-  date: '2026.11.26',
+  date: '2026.12.03',
   teams: {
-    a: {TOP:{n:'비비', s:2900}, JUG:{n:'생불', s:1400}, MID:{n:'은환', s:2213}, ADC:{n:'재우', s:4762}, SUP:{n:'대현', s:3100}},
-    b: {TOP:{n:'용인', s:3600}, JUG:{n:'대혁', s:1446}, MID:{n:'백호', s:3100, acc:'홍길동#1999', opgg:OPGG_LINKS['백호']}, ADC:{n:'수민', s:3100, acc:'츄미팸 헤드#0615', opgg:OPGG_LINKS['수민']}, SUP:{n:'해람', s:3100}}
+    a: {TOP:{n:'용인', s:3600}, JUG:{n:'승해', s:4585}, MID:{n:'포멩', s:2450}, ADC:{n:'이또', s:2800}, SUP:{n:'대현', s:3100}},
+    b: {TOP:{n:'대혁', s:1446}, JUG:{n:'윤경', s:6575, acc:'BaMang#KR2', opgg:OPGG_LINKS['윤경']}, MID:{n:'생불', s:1000}, ADC:{n:'재우', s:4702}, SUP:{n:'헨리', s:1600, acc:'헨 리#seo', opgg:OPGG_LINKS['헨리']}}
   },
-  power: {a:14375, b:14346, expA:50, note:'점수차 29'}
+  power: {a:16535, b:15323, expA:52, note:'점수차 1,212'}
 };
 var POSN=['TOP','JUG','MID','ADC','SUP'];
 var POS_KR={TOP:'탑',JUG:'정글',MID:'미드',ADC:'원딜',SUP:'서폿'};
