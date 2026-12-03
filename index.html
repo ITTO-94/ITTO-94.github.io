@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HUSH.GG</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@600;700&family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2efe7;--bg1:#ffffff;--bg2:#f0f6f4;--bg3:#dfeeea;--border:#d5e3df;--gold:#a8781c;--blue:#3368a0;--green:#199473;--red:#cf4444;--purp:#7a5bd6;--text:#41536a;--text2:#1c2b42;--muted:#84929e;--dim:#e2ede9;--card:#ffffff;}
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -27,33 +27,26 @@ body{zoom:1.45;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans
 .nsel{padding:6px 26px 6px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:12px;font-family:'IBM Plex Sans KR','Noto Sans KR',sans-serif;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%234a5a6e'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;}
 .nsel:focus{outline:none;border-color:var(--gold);}
 
-/* ═══ 겨울 · 크리스마스 테마 (12월) — 이 블록만 지우면 원래 테마로 돌아감 ═══ */
-:root{--xm-navy:#141d47;--xm-navy2:#22306b;--xm-red:#d42a35;--xm-green:#1e8a4c;--xm-snow:#eef3fa;}
-body{background:linear-gradient(180deg,#e7eef8 0%,#f1f5fb 320px,#f4f6fa 100%) fixed;}
-.nav{background:linear-gradient(180deg,var(--xm-navy) 0%,var(--xm-navy2) 100%);border-bottom:0;box-shadow:0 2px 0 #fff, 0 3px 10px rgba(20,29,71,.25);}
-.nav::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:10px;pointer-events:none;
-  background:radial-gradient(circle at 10px 5px,#ffc93c 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x,
-             radial-gradient(circle at 30px 5px,#3fd26a 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x,
-             radial-gradient(circle at 50px 5px,#5ea2ff 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x,
-             radial-gradient(circle at 70px 5px,#ff4d5a 0 3px,transparent 3.5px) 0 0/80px 10px repeat-x;
-  filter:drop-shadow(0 0 3px rgba(255,220,120,.7));animation:xmTwinkle 2.4s ease-in-out infinite alternate;}
-@keyframes xmTwinkle{from{opacity:.7}to{opacity:1}}
-.logo{display:flex;align-items:center;gap:2px;}
-.logo-img{height:34px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));}
-.logo-gg{font-family:'Bebas Neue',sans-serif !important;font-size:18px !important;letter-spacing:1px !important;color:#ffc93c !important;opacity:1 !important;font-weight:400 !important;margin:10px 0 0 1px !important;}
-.nav-tab{color:#b9c4e4;}
+/* ═══ 겨울 테마 (Midnight · Champagne) — 이 블록만 지우면 원래 테마로 돌아감 ═══ */
+:root{--xm-navy:#0f1533;--xm-navy2:#1b2352;--xm-gold:#d9bf86;--xm-lav:#cbbbe6;}
+body{background:linear-gradient(180deg,#eeedf4 0%,#f3f1f0 420px,var(--bg) 100%) fixed;}
+.nav{background:linear-gradient(180deg,var(--xm-navy) 0%,var(--xm-navy2) 100%);border-bottom:0;box-shadow:0 6px 18px rgba(15,21,51,.18);}
+.nav::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1px 1px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 27% 70%,#fff,transparent),radial-gradient(1.2px 1.2px at 41% 22%,#f3e2b8,transparent),radial-gradient(1px 1px at 58% 64%,#fff,transparent),radial-gradient(1px 1px at 73% 28%,#fff,transparent),radial-gradient(1.2px 1.2px at 86% 58%,#f3e2b8,transparent),radial-gradient(1px 1px at 95% 20%,#fff,transparent);}
+.nav::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(217,191,134,.75) 20%,rgba(217,191,134,.75) 80%,transparent);}
+.nav>*{position:relative;}
+.logo{display:flex;align-items:center;}
+.logo-img{height:38px;width:auto;display:block;}
+.logo-gg{display:none !important;}
+.nav-tab{color:#a9b1cf;letter-spacing:.2px;}
 .nav-tab:hover{color:#fff;}
-.nav-tab.on{color:#ffc93c;border-bottom-color:#ffc93c;}
-.sel-label{color:#b9c4e4;}
-.nsel{background-color:rgba(255,255,255,.95);}
-.hero-logo{display:block;width:100%;max-width:380px;height:auto;margin:-6px auto 4px;filter:drop-shadow(0 6px 14px rgba(20,29,71,.18));}
-.card{position:relative;}
-/* 눈 내리는 효과 */
-.xm-snow{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;}
-.xm-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,150,200,.5);animation:xmFall linear infinite;}
-@keyframes xmFall{to{transform:translate3d(var(--dx,20px),105vh,0);}}
-@media (prefers-reduced-motion:reduce){.xm-snow{display:none;}.nav::after{animation:none;}}
-@media (max-width:768px){.logo-img{height:28px;}.logo-gg{font-size:15px !important;margin-top:8px !important;}.hero-logo{max-width:320px;}}
+.nav-tab.on{color:var(--xm-gold);border-bottom-color:var(--xm-gold);border-bottom-width:1px;}
+.sel-label{color:#a9b1cf;}
+.nsel{background-color:rgba(255,255,255,.08);color:#eef0f8;border-color:rgba(217,191,134,.35);}
+.nsel option{color:#1c2b42;}
+.hero-logo{display:block;width:100%;max-width:330px;height:auto;margin:-4px auto 6px;}
+.hero .hero-t{font-family:'Noto Serif KR',serif;font-weight:700;color:#1b2352;letter-spacing:2px;}
+@media (max-width:768px){.logo-img{height:30px;}.hero-logo{max-width:260px;}}
 
 /* PAGES */
 .page{display:none;max-width:1200px;margin:0 auto;padding:24px;}
@@ -430,8 +423,6 @@ body{background:linear-gradient(180deg,#e7eef8 0%,#f1f5fb 320px,#f4f6fa 100%) fi
   </div>
 </div>
 
-<div class="xm-snow" aria-hidden="true" id="xmSnow"></div>
-<script>(function(){var b=document.getElementById('xmSnow');if(!b)return;var h='';for(var i=0;i<38;i++){var sz=(Math.random()*4+2).toFixed(1),l=(Math.random()*100).toFixed(1),d=(Math.random()*10+9).toFixed(1),dl=(-Math.random()*20).toFixed(1),dx=Math.round(Math.random()*80-40);h+='<i style="left:'+l+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+d+'s;animation-delay:'+dl+'s;--dx:'+dx+'px;opacity:'+(Math.random()*.5+.4).toFixed(2)+'"></i>';}b.innerHTML=h;})();</script>
 <div class="page" id="page-scout"></div>
 <div class="page on" id="page-news"></div>
 <div class="page" id="page-summary"></div>
