@@ -1539,6 +1539,10 @@ function renderPlayer() {
   setTimeout(function(){ drawRadar(rVals,rKeys,rCols); }, 30);
 }
 
+// 레이더 꼭짓점 등급: 6각(라인전·전투·오브젝트·시야·생존·다양성, 같은 포지션 백분위)은 고정 기준선(r6grade),
+// 예전 5각(전투·시야·생존·성장·챔프폭, 레이더 6각이 없는 선수)은 리그 분포 기준선(pgradeCuts).
+// 2026-12-05 수정: 예전엔 '키 이름이 5각에도 있으면 5각 기준선'으로 골라서, 6각의 전투·시야·생존이 5각 기준선으로 잘못 매겨졌다.
+function radarGrade(sc,keys,cat){ if(keys.indexOf('라인전')>=0) return r6grade(sc); var c=pgradeCuts()[cat]; return c?pgrd(sc,c):r6grade(sc); }
 function drawRadar(cats,keys,colors){
   var cv=document.getElementById('rc');if(!cv)return;
   var n=keys.length, ctx=cv.getContext('2d'),W=240,H=230,cx=120,cy=n>5?110:118,R=n>5?74:80;
@@ -1549,7 +1553,7 @@ function drawRadar(cats,keys,colors){
   for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=1;ctx.stroke();}
   ctx.beginPath();for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R*vals[i],y=cy+Math.sin(a)*R*vals[i];i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle='rgba(200,155,60,.12)';ctx.fill();ctx.strokeStyle='rgba(200,155,60,.7)';ctx.lineWidth=2;ctx.stroke();
   ctx.textAlign='center';
-  for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R*vals[i],y=cy+Math.sin(a)*R*vals[i];ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;ctx.stroke();var lr=R+22,lx=cx+Math.cos(a)*lr,ly=cy+Math.sin(a)*lr;var sc=cats[keys[i]],gr=pgradeCuts()[keys[i]]?pgrd(sc, pgradeCuts()[keys[i]]):r6grade(sc);ctx.font='bold 12px Bebas Neue';ctx.fillStyle=gr.c;ctx.fillText(gr.g,lx,ly);ctx.font='500 9px Noto Sans KR';ctx.fillStyle='#4a5a6e';ctx.fillText(keys[i],lx,ly+12);}
+  for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R*vals[i],y=cy+Math.sin(a)*R*vals[i];ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;ctx.stroke();var lr=R+22,lx=cx+Math.cos(a)*lr,ly=cy+Math.sin(a)*lr;var sc=cats[keys[i]],gr=radarGrade(sc,keys,keys[i]);ctx.font='bold 12px Bebas Neue';ctx.fillStyle=gr.c;ctx.fillText(gr.g,lx,ly);ctx.font='500 9px Noto Sans KR';ctx.fillStyle='#4a5a6e';ctx.fillText(keys[i],lx,ly+12);}
 }
 function drawMiniRadar(cvId,cats,keys,colors){
   var cv=document.getElementById(cvId);if(!cv)return;
@@ -1561,7 +1565,7 @@ function drawMiniRadar(cvId,cats,keys,colors){
   for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=1;ctx.stroke();}
   ctx.beginPath();for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R*vals[i],y=cy+Math.sin(a)*R*vals[i];i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle='rgba(240,192,48,.14)';ctx.fill();ctx.strokeStyle='rgba(240,192,48,.8)';ctx.lineWidth=2;ctx.stroke();
   ctx.textAlign='center';
-  for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R*vals[i],y=cy+Math.sin(a)*R*vals[i];ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();var lr=R+16,lx=cx+Math.cos(a)*lr,ly=cy+Math.sin(a)*lr;var sc=cats[keys[i]],_pc=pgradeCuts()[keys[i]],gr=_pc?pgrd(sc,_pc):r6grade(sc);ctx.font='bold 10px Bebas Neue';ctx.fillStyle=gr.c;ctx.fillText(gr.g,lx,ly);ctx.font='500 8px Noto Sans KR';ctx.fillStyle='#4a5a6e';ctx.fillText(keys[i],lx,ly+10);}
+  for(var i=0;i<n;i++){var a=(i/n)*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*R*vals[i],y=cy+Math.sin(a)*R*vals[i];ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();var lr=R+16,lx=cx+Math.cos(a)*lr,ly=cy+Math.sin(a)*lr;var sc=cats[keys[i]],gr=radarGrade(sc,keys,keys[i]);ctx.font='bold 10px Bebas Neue';ctx.fillStyle=gr.c;ctx.fillText(gr.g,lx,ly);ctx.font='500 8px Noto Sans KR';ctx.fillStyle='#4a5a6e';ctx.fillText(keys[i],lx,ly+10);}
 }
 
 
