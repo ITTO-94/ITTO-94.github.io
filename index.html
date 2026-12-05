@@ -1106,7 +1106,8 @@ function phChamp(name){
 // 직접 지정한 일러스트 (저장소 assets/art 에 올린 이미지). 있으면 기본 스킨 대신 이 그림을 쓴다.
 //  w·h = 원본 크기, f = [얼굴 x, 얼굴 y] 비율
 var CHAMP_ART = {
-  'Jhin': {src:'assets/art/Jhin.webp', w:1000, h:461, f:[0.71,0.27]}
+  'Jhin': {src:'assets/art/Jhin.webp', w:1000, h:461, f:[0.71,0.27]},
+  'Akali': {src:'assets/art/Akali.webp', w:1000, h:587, f:[0.6,0.14]}
 };
 function phArtHtml(name){
   var c=phChamp(name); if(!c) return '';
