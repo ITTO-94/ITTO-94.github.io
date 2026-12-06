@@ -21,7 +21,7 @@ function opt(k){ const i=args.indexOf(k); return i>=0?args[i+1]:null; }
   var head='# 최신 경기 #'+GAMES.length+' ('+GAMES[GAMES.length-1].date+') · 대상 '+want.length+'명: '+want.join(', ')+'\n';
   head+='\n';
   var PK={TOP:'탑',JUG:'정글',MID:'미드',ADC:'원딜',SUP:'서폿'};
-  var MA={}; GAME_DETAILS.forEach(function(g){ ['win','lose'].forEach(function(t){ var x=g.players.filter(function(p){return p.team===t}).sort(function(a,b){return b.cp-a.cp})[0]; if(!x)return; MA[x.name]=MA[x.name]||{mvp:0,ace:0}; MA[x.name][t==='win'?'mvp':'ace']++; }); });
+  var MA={}; GAME_DETAILS.forEach(function(g){ ['win','lose'].forEach(function(t){ var x=t==='lose'?aceOf(g):g.players.filter(function(p){return p.team===t}).sort(function(a,b){return b.cp-a.cp})[0]; if(!x)return; MA[x.name]=MA[x.name]||{mvp:0,ace:0}; MA[x.name][t==='win'?'mvp':'ace']++; }); });
   function rel(n,same){ var rec={}; GAME_DETAILS.forEach(function(g){ var me=g.players.filter(function(p){return p.name===n})[0]; if(!me)return; g.players.forEach(function(p){ if(p.name===n)return; if((p.team===me.team)!==same)return; var o=rec[p.name]=rec[p.name]||{name:p.name,games:0,wins:0}; o.games++; if(me.team==='win')o.wins++; }); }); return Object.keys(rec).map(function(k){var o=rec[k];o.wr=o.wins/o.games*100;return o;}); }
   var out=[];
   var names=Object.keys(PLAYERS).filter(function(n){ return !want || want.indexOf(n)>=0; }).sort(function(a,b){return PLAYERS[b].games-PLAYERS[a].games;});

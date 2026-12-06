@@ -895,7 +895,7 @@ function rep2Evidence(name){
   push(E.sense,rk('vs','분당 시야')); push(E.sense,rk('cw','제어 와드')); push(E.sense,rk('obj','오브젝트 관여')); push(E.sense,rk('fbp','FB 관여'));
   // 오더·경험·멘탈
   var rows=playerRows(name).slice().sort(function(a,b){return a.no-b.no;});
-  var mvp=0,ace=0; GAME_DETAILS.forEach(function(g){ ['win','lose'].forEach(function(t){ var x=g.players.filter(function(p){return p.team===t;}).sort(function(a,b){return b.cp-a.cp;})[0]; if(x&&x.name===name){ if(t==='win') mvp++; else ace++; } }); });
+  var mvp=0,ace=0; GAME_DETAILS.forEach(function(g){ ['win','lose'].forEach(function(t){ var x=t==='lose'?aceOf(g):g.players.filter(function(p){return p.team===t;}).sort(function(a,b){return b.cp-a.cp;})[0]; if(x&&x.name===name){ if(t==='win') mvp++; else ace++; } }); });
   E.mind.push(['통산 MVP '+mvp+' · ACE '+ace,'','']);
   var al=[0,0], mw=0, cw=0; rows.forEach(function(r,i){ var w=r.p.team==='win'; if(i>0 && rows[i-1].p.team!=='win'){ al[0]++; if(w) al[1]++; } cw=w?cw+1:0; mw=Math.max(mw,cw); });
   if(al[0]) E.mind.push(['패배 다음 판 '+al[1]+'/'+al[0]+'승','',al[1]/al[0]>=0.5?'g':(al[1]/al[0]<0.3?'b':'')]);
@@ -1020,6 +1020,11 @@ function playerRankInfo(name){
   return {eloRank:eloRank, total:Object.keys(PLAYERS).length, prevRank:prevRank,
           wiRank:wiRank, wiTotal:qualAll, wiNeed: me.games>=MIN_G ? 0 : MIN_G-me.games, wiMin:MIN_G};
 }
+// ── ACE(진 팀 MVP) 선정: #57부터 미드 ×1.05 · 원딜 ×1.10 가산 (2026-12-06 이명우 확정 · 테스트) ──
+//  지는 판에서 원딜·미드 CP가 크게 무너지는 구조 보정 — 선정에만 쓰고 표시 CP·ELO에는 영향 없음
+var ACE_POS_W={MID:1.05, ADC:1.10}, ACE_POS_FROM=57;
+function aceScore(p,no){ return p.cp*((no>=ACE_POS_FROM&&ACE_POS_W[p.pos])||1); }
+function aceOf(g){ var no=g.no; return g.players.filter(function(p){return p.team==='lose';}).sort(function(a,b){return aceScore(b,no)-aceScore(a,no);})[0]; }
 // ── 선수 통산 MVP/ACE (전체 기간) ──
 var _MAA=null;
 function mvpAceAll(){
@@ -1027,7 +1032,7 @@ function mvpAceAll(){
   var per={};
   GAME_DETAILS.forEach(function(g){
     var w=g.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
-    var l=g.players.filter(function(p){return p.team==='lose';}).sort(function(a,b){return b.cp-a.cp;})[0];
+    var l=aceOf(g);
     if(w){ per[w.name]=per[w.name]||{mvp:0,ace:0}; per[w.name].mvp++; }
     if(l){ per[l.name]=per[l.name]||{mvp:0,ace:0}; per[l.name].ace++; }
   });
@@ -1650,7 +1655,7 @@ function gradeBadge(g,size){
 }
 function gameMvpAce(g){
   var w=g.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
-  var l=g.players.filter(function(p){return p.team==='lose';}).sort(function(a,b){return b.cp-a.cp;})[0];
+  var l=aceOf(g);
   return {mvp:w?w.name:null, ace:l?l.name:null};
 }
 
@@ -3197,7 +3202,7 @@ function whyHtml(no){
     return out.sort(function(x,y){return x.s-y.s;}).slice(0,3).map(function(x){return x.t;});
   }
   var w=d.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
-  var l=d.players.filter(function(p){return p.team==='lose';}).sort(function(a,b){return b.cp-a.cp;})[0];
+  var l=aceOf(d);
   function line(p,tag,col){ var r=reasons(p); return '<div style="font-size:11px;color:var(--text);margin-top:3px"><b style="color:'+col+'">'+tag+' '+p.name+'</b> <span style="color:var(--muted)">CP '+p.cp+(r.length?' · '+r.join(' · '):'')+'</span></div>'; }
   return '<div style="margin:8px 0 2px;padding:7px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--dim)">'+line(w,'👑 MVP','#b8860f')+line(l,'🛡️ ACE','#75879b')+'</div>';
 }
@@ -3550,7 +3555,7 @@ function mvpAceData(){
   var per = {};  // name → {mvp, ace, mvpChamps:{champ:n}, aceChamps:{champ:n}}
   GAME_DETAILS.slice(-30).forEach(function(g){
     var w = g.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
-    var l = g.players.filter(function(p){return p.team==='lose';}).sort(function(a,b){return b.cp-a.cp;})[0];
+    var l = aceOf(g);
     if(w){ per[w.name]=per[w.name]||{mvp:0,ace:0,mvpChamps:{},aceChamps:{}}; per[w.name].mvp++; per[w.name].mvpChamps[w.champ]=(per[w.name].mvpChamps[w.champ]||0)+1; }
     if(l){ per[l.name]=per[l.name]||{mvp:0,ace:0,mvpChamps:{},aceChamps:{}}; per[l.name].ace++; per[l.name].aceChamps[l.champ]=(per[l.name].aceChamps[l.champ]||0)+1; }
   });
@@ -3650,7 +3655,7 @@ function scoreboardHtml(no){
   var ma = mvpAceData();
   var mvpName = null, aceName = null;
   var w0 = g.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
-  var l0 = g.players.filter(function(p){return p.team==='lose';}).sort(function(a,b){return b.cp-a.cp;})[0];
+  var l0 = aceOf(g);
   if(w0) mvpName = w0.name;
   if(l0) aceName = l0.name;
   var gb = gameBadges(no);
@@ -4923,7 +4928,7 @@ function resultSection(){
     var mvp=null,ace=null;
     if(det){
       mvp=det.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
-      ace=det.players.filter(function(p){return p.team==='lose';}).sort(function(a,b){return b.cp-a.cp;})[0];
+      ace=aceOf(det);
     }
     h+='<div class="card"><div class="ct">게임 #'+g.no+' <span class="ct-sub">'+g.time+' 경기 · '+
       '<b class="side-'+side+'-t">'+(side==='a'?'A팀':'B팀')+' 승리</b></span></div>';
