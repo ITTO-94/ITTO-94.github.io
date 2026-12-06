@@ -82,6 +82,9 @@ body{background:linear-gradient(180deg,#eeedf4 0%,#f3f1f0 420px,var(--bg) 100%) 
 .prep-r .sc-val{font-size:17px;}
 .prep-r .sc-label,.prep-r .sc-rank{font-size:9px;}
 .rsum{background:var(--bg2);border:1px solid var(--dim);border-radius:10px;padding:10px 14px 12px;margin-bottom:12px;}
+.rsum-cp{margin-left:auto;text-align:right;padding-left:16px;border-left:1px solid var(--dim);}
+.rsum *{white-space:nowrap;}
+@media (max-width:768px){.rsum svg{width:70px;height:70px;}.rsum>div:last-child{gap:10px !important;}.rsum-cp{padding-left:10px;}.rsum-cp>div:nth-child(2){font-size:20px !important;}.rsum>div:last-child>div:nth-child(2)>div:nth-child(2){font-size:18px !important;}}
 .rsum-t{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;}
 .pov{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start;}
 .pov-l .posrec-grid{grid-template-columns:repeat(3,1fr) !important;}
@@ -1755,8 +1758,8 @@ function togglePsb(no){
 function recentSummaryHtml(rows){
   var g=rows.length; if(!g) return '';
   var w=rows.filter(function(r){return r.p.team==='win';}).length, l=g-w, wr=Math.round(w/g*100);
-  var K=0,D=0,A=0,KP=0,kpN=0;
-  rows.forEach(function(r){ K+=r.p.k; D+=r.p.d; A+=r.p.a; if(r.tk){ KP+=(r.p.k+r.p.a)/r.tk; kpN++; } });
+  var K=0,D=0,A=0,KP=0,kpN=0,CP=0;
+  rows.forEach(function(r){ K+=r.p.k; D+=r.p.d; A+=r.p.a; CP+=r.p.cp; if(r.tk){ KP+=(r.p.k+r.p.a)/r.tk; kpN++; } });
   var ka=D?((K+A)/D).toFixed(2):'Perfect', kp=kpN?Math.round(KP/kpN*100):0;
   var R=34, C=2*Math.PI*R, wl=C*w/g;
   var donut='<svg width="92" height="92" viewBox="0 0 92 92" style="flex-shrink:0">'+
@@ -1769,7 +1772,12 @@ function recentSummaryHtml(rows){
     '<div style="display:flex;align-items:center;gap:18px">'+donut+
     '<div><div style="font-size:12px;color:var(--muted);font-weight:600">'+f1(K)+' / <span style="color:var(--red)">'+f1(D)+'</span> / '+f1(A)+'</div>'+
     '<div style="font-size:22px;font-weight:900;color:var(--text2);font-family:Rajdhani,sans-serif;line-height:1.2">'+ka+(ka==='Perfect'?'':' : 1')+'</div>'+
-    '<div style="font-size:12px;font-weight:700;color:var(--red)">킬관여 '+kp+'%</div></div></div></div>';
+    '<div style="font-size:12px;font-weight:700;color:var(--red)">킬관여 '+kp+'%</div></div>'+
+    (function(){ var cp=CP/g, all=rowsSummary(playerRows(rows[0].p.name)), d=all?cp-all.cp:0;
+      return '<div class="rsum-cp"><div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.4px">CP 평균</div>'+
+        '<div style="font-size:24px;font-weight:900;color:var(--gold);font-family:Rajdhani,sans-serif;line-height:1.15">'+cp.toFixed(2)+'</div>'+
+        (all&&all.games>g?'<div style="font-size:10px;font-weight:700;color:'+(d>=0?'var(--green)':'var(--red)')+'">통산 '+all.cp.toFixed(2)+' 대비 '+(d>=0?'▲':'▼')+Math.abs(d).toFixed(2)+'</div>':'<div style="font-size:10px;color:var(--muted)">통산 전체</div>')+'</div>'; })()+
+    '</div></div>';
 }
 function recentGamesHtml(name, posFilter, n){
   var all=playerRows(name);
