@@ -60,8 +60,27 @@ def lane_ranks(games, details):
     return out
 
 
+def save_seeding(s):
+    """오늘의 경기(MATCHDAY)의 시딩 예상 승률을 data/seeding.json 에 날짜별로 보관 → ELO 기대 승률로 사용 (#57~)"""
+    m = re.search(r"var MATCHDAY = \{\s*date: '([\d.]+)'(.*?)\n\};", s, re.S)
+    if not m: return
+    body = m.group(2)
+    pw = re.search(r"power: \{[^}]*expA:\s*([\d.]+)", body)
+    ta = re.search(r"\ba: \{(.*?)\},\s*\n\s*b:", body, re.S); tb = re.search(r"\bb: \{(.*?)\}\s*\n", body, re.S)
+    if not (pw and ta and tb): return
+    names = lambda t: re.findall(r"n:'([^']+)'", t)
+    fp = os.path.join(DATA, 'seeding.json')
+    db = json.load(open(fp, encoding='utf-8')) if os.path.exists(fp) else {}
+    rec = {'a': names(ta.group(1)), 'b': names(tb.group(1)), 'expA': float(pw.group(1))}
+    if db.get(m.group(1)) != rec:
+        db[m.group(1)] = rec
+        json.dump(db, open(fp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('시딩 예상 승률 보관 →', m.group(1), rec['expA'])
+
+
 def main():
     s = open(INDEX, encoding='utf-8').read()
+    save_seeding(s)
     old_games, _, _ = blob(s, 'GAMES')
     old_details, _, _ = blob(s, 'GAME_DETAILS')
     old_players, _, _ = blob(s, 'PLAYERS')

@@ -12,6 +12,10 @@ ALPHA2=0.60; ALPHA2_FROM=57
 # 하루 시리즈(같은 날·같은 팀 구성) 가중치: 57경기부터 (2026-12-06 이명우 확정)
 #  2:0 완승 → 2번째 판 승·패 모두 ×1.1 / 2:1 역전(패-승-승) → 3번째 판 승 ×1.25, 패 ×1.15
 #  연승·연패 배율 × 시리즈 배율 합계 상한 ×1.8
+# ELO 기대 승률 = 시딩(밸런스 점수) 예상 승률 (2026-12-06 이명우 확정 · A안) — 매칭 기준과 점수 기준 통일
+#  data/seeding.json 에 그날 시딩 값이 있으면 사용, 없으면 50:50 · 56경기까지는 기존(양 팀 ELO 평균) 그대로
+SEED_EW_FROM=57
+_SEEDP=os.path.join(DATA,'seeding.json'); SEEDING=json.load(open(_SEEDP,encoding='utf-8')) if os.path.exists(_SEEDP) else {}
 SERIES_FROM=57; SER_SWEEP=1.10; SER_CB_W=1.25; SER_CB_L=1.15; MULT_CAP=1.8
 def clamp(v,lo,hi):return max(lo,min(hi,v))
 GAMESRC=json.load(open(os.path.join(DATA,'games.json'),encoding='utf-8'))
@@ -173,6 +177,11 @@ for _gix,(wins,loses,cp_avg) in enumerate(games):
         for _n,_st in _FZ['streak'].items(): streak[_n]=tuple(_st)
     wA=sum(elo[n] for n,_ in wins)/5;lA=sum(elo[n] for n,_ in loses)/5
     eW=1/(1+10**((lA-wA)/DIV))
+    if _gix+1>=SEED_EW_FROM:
+        _sd=SEEDING.get(GAMESRC[_gix]['date']); eW=0.5
+        if _sd:
+            _wn={n for n,_ in wins}; _oa=len(_wn&set(_sd['a'])); _ob=len(_wn&set(_sd['b']))
+            if _oa!=_ob: eW=(_sd['expA'] if _oa>_ob else 100-_sd['expA'])/100
     _sw,_sl=series_mult(_gix) if _gix+1>=SERIES_FROM else (1.0,1.0)
     for n,cp in wins:
         perf=clamp((cp-cp_avg)/cp_avg*_A,-M,M) if cp_avg>0 and isinstance(cp,(int,float)) else 0
