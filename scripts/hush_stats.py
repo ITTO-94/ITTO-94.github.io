@@ -7,6 +7,8 @@ from collections import defaultdict, OrderedDict
 HERE=os.path.dirname(os.path.abspath(__file__)); DATA=os.path.join(HERE,'..','data')
 def nm_fix(n): return n
 K=20;DIV=400;ALPHA=0.25;M=0.30;BETA=0.10;S=5
+# ELO 개인 활약(CP) 보정 강화: 57경기부터 0.25→0.35 (2026-12-06 이명우 확정 · 지난 경기는 그대로)
+ALPHA2=0.35; ALPHA2_FROM=57
 def clamp(v,lo,hi):return max(lo,min(hi,v))
 GAMESRC=json.load(open(os.path.join(DATA,'games.json'),encoding='utf-8'))
 NG=len(GAMESRC)
@@ -92,6 +94,46 @@ def cp_v2(r):
     if USE_CHAMP_ADJ and r[10] in CHAMP_ADJ: v*=1+CHAMP_ADJ[r[10]]
     return v
 for r in _CPROWS: r[33]=cp_v2(r)
+# ═══ CP v3 (57경기부터 · 2026-12-06 이명우 확정 — 지난 경기 CP는 그대로) ═══
+#  CP = 기존 CP v2 × 75% + API 운영 지표 점수 × 25%
+#  API 지표(같은 포지션 평균·표준편차 대비, ±2σ에서 자름): 라인전(15분 골드+경험치/2 차) · 오브젝트(용·전령·바론×2·포탑 관여×0.5)
+#   · 시야 장악(분당 제어 와드×2+와드 제거) · 적 묶기(분당) · 사망 시간(분당, 짧을수록 좋음)
+#  포지션별 비중: 탑·미드 라인전, 정글 오브젝트, 원딜 라인전·오브젝트, 서폿 시야를 중시
+#  API 점수 0~1 을 'CP 전체 평균 × 2' 스케일로 바꿔 섞음 → CP 숫자대 유지
+CP_V3_FROM=57; CP_V3_SHARE=0.25
+CP3W={'TOP':dict(lane=1,obj=.6,vis=.4,pick=.6,dead=.4),'JUG':dict(lane=.6,obj=1.2,vis=.6,pick=.4,dead=.2),
+      'MID':dict(lane=1,obj=.6,vis=.4,pick=.6,dead=.4),'ADC':dict(lane=1,obj=.8,vis=.4,pick=.2,dead=.6),
+      'SUP':dict(lane=.6,obj=.6,vis=1.2,pick=.4,dead=.2)}
+_APIP=os.path.join(DATA,'api_details.json')
+_API=json.load(open(_APIP,encoding='utf-8')) if os.path.exists(_APIP) else {}
+def _api_feats(no,name):
+    a=_API.get(str(no))
+    if not a: return None
+    q=next((x for x in a['p'] if x.get('n')==name),None)
+    if not q: return None
+    m=a['dur']/60 or 1
+    return dict(lane=(q.get('gd15') or 0)+(q.get('xpd15') or 0)*0.5,
+                obj=(q.get('drg') or 0)+(q.get('her') or 0)+(q.get('bar') or 0)*2+(q.get('tk') or 0)*0.5,
+                vis=((q.get('cw') or 0)*2+(q.get('wk') or 0))/m, pick=(q.get('imm') or 0)/m, dead=(q.get('tdd') or 0)/m)
+_F3=[(r,_api_feats(r[45],r[9])) for r in _CPROWS]
+_F3=[(r,f) for r,f in _F3 if f]
+_ST3={}
+for _p in POSO:
+    _fs=[f for r,f in _F3 if r[8]==_p]
+    _ST3[_p]={}
+    for k in ('lane','obj','vis','pick','dead'):
+        if not _fs: _ST3[_p][k]=(0,1); continue
+        mu=sum(f[k] for f in _fs)/len(_fs); sd=(sum((f[k]-mu)**2 for f in _fs)/len(_fs))**0.5 or 1
+        _ST3[_p][k]=(mu,sd)
+_CPREF=sum(r[33] for r in _CPROWS)/len(_CPROWS) if _CPROWS else 4.5
+for r,f in _F3:
+    if r[45] and r[45]>=CP_V3_FROM:
+        w=CP3W[r[8]]; tot=sum(w.values()); sc=0
+        for k,wk in w.items():
+            mu,sd=_ST3[r[8]][k]; z=(f[k]-mu)/sd
+            if k=='dead': z=-z
+            sc+=wk*(clamp(z,-2,2)+2)/4
+        r[33]=r[33]*(1-CP_V3_SHARE)+(sc/tot)*2*_CPREF*CP_V3_SHARE
 def mins(r):return r[4]+(r[6]/60 if isinstance(r[6],(int,float)) else 0)
 cs_map={}
 for gi,(_,_,_,pr) in enumerate(blocks):
@@ -110,17 +152,18 @@ elo=defaultdict(lambda:1000.0);streak={};hist=defaultdict(lambda:[1000])
 #  · 고정 대상 = elo_frozen50.json 에 있는 선수 (11/19 대타 교정 대상 게스트 6명은 제외 → 새로 계산)
 _FZ=json.load(open(os.path.join(DATA,'elo_frozen50.json'),encoding='utf-8')) if os.path.exists(os.path.join(DATA,'elo_frozen50.json')) else None
 for _gix,(wins,loses,cp_avg) in enumerate(games):
+    _A=ALPHA2 if _gix+1>=ALPHA2_FROM else ALPHA
     if _FZ and _gix==_FZ['after']:
         for _n,_h in _FZ['hist'].items(): elo[_n]=float(_h[-1]); hist[_n]=list(_h)
         for _n,_st in _FZ['streak'].items(): streak[_n]=tuple(_st)
     wA=sum(elo[n] for n,_ in wins)/5;lA=sum(elo[n] for n,_ in loses)/5
     eW=1/(1+10**((lA-wA)/DIV))
     for n,cp in wins:
-        perf=clamp((cp-cp_avg)/cp_avg*ALPHA,-M,M) if cp_avg>0 and isinstance(cp,(int,float)) else 0
+        perf=clamp((cp-cp_avg)/cp_avg*_A,-M,M) if cp_avg>0 and isinstance(cp,(int,float)) else 0
         st=streak.get(n,('',0));sc=(1+min(st[1]-1,S)*BETA) if st[0]=='W' and st[1]>=2 else 1.0
         elo[n]+=K*(1-eW)*(1+perf)*sc
     for n,cp in loses:
-        perf=clamp((cp-cp_avg)/cp_avg*ALPHA,-M,M) if cp_avg>0 and isinstance(cp,(int,float)) else 0
+        perf=clamp((cp-cp_avg)/cp_avg*_A,-M,M) if cp_avg>0 and isinstance(cp,(int,float)) else 0
         st=streak.get(n,('',0));sc=(1+min(st[1]-1,S)*BETA) if st[0]=='L' and st[1]>=2 else 1.0
         elo[n]+=K*(0-(1-eW))*(1-perf)*sc
     for n,_ in wins:
