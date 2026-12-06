@@ -7,8 +7,8 @@ from collections import defaultdict, OrderedDict
 HERE=os.path.dirname(os.path.abspath(__file__)); DATA=os.path.join(HERE,'..','data')
 def nm_fix(n): return n
 K=20;DIV=400;ALPHA=0.25;M=0.30;BETA=0.10;S=5
-# ELO 개인 활약(CP) 보정 강화: 57경기부터 0.25→0.35 (2026-12-06 이명우 확정 · 지난 경기는 그대로)
-ALPHA2=0.35; ALPHA2_FROM=57
+# ELO 개인 활약(CP) 보정 강화: 57경기부터 0.25→0.50 (2026-12-06 이명우 확정 · 정수 단위로 체감되게 · 지난 경기는 그대로)
+ALPHA2=0.50; ALPHA2_FROM=57
 def clamp(v,lo,hi):return max(lo,min(hi,v))
 GAMESRC=json.load(open(os.path.join(DATA,'games.json'),encoding='utf-8'))
 NG=len(GAMESRC)
