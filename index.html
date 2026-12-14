@@ -910,7 +910,7 @@ function rep2Evidence(name){
   if(rv.length && rv[0].w/rv[0].g>0.5) E.syn.push(['먹잇감 '+rv[0].name+' '+rv[0].g+'전 '+rv[0].w+'승','','g']);
   if(rv.length>1 && rv[rv.length-1].w/rv[rv.length-1].g<0.5) E.syn.push(['천적 '+rv[rv.length-1].name+' '+rv[rv.length-1].g+'전 '+rv[rv.length-1].w+'승','','b']);
   // 약점: 레이더 최저 축 2개
-  try{ var r6=radar6(name); if(r6){ Object.keys(r6).sort(function(a,b){return r6[a]-r6[b];}).slice(0,2).forEach(function(k){ E.weak.push(['레이더 '+k+' '+Math.round(r6[k]),'',r6[k]<40?'b':'']); }); } }catch(e){}
+  try{ var r6=radar6(name); if(r6){ Object.keys(r6).filter(function(k){return !r6Thin(name,k);}).sort(function(a,b){return r6[a]-r6[b];}).slice(0,2).forEach(function(k){ E.weak.push(['레이더 '+k+' '+Math.round(r6[k]),'',r6[k]<40?'b':'']); }); } }catch(e){}
   return E;
 }
 function rep2Chip(c){
@@ -1240,7 +1240,8 @@ function playerDeepHtml(name){
   var cnt=function(lb,v,tip){ return '<div style="text-align:center;padding:6px;background:var(--bg2);border:1px solid var(--dim);border-radius:7px" title="'+tip+'"><div style="font-family:Rajdhani,sans-serif;font-size:18px;font-weight:800;color:var(--text2)">'+v+'</div><div style="font-size:9px;color:var(--muted)">'+lb+'</div></div>'; };
   var h='';
   h+=card('🧠 멘탈 · 클러치',POS_KR[pos]+' 비교 · 레이더 멘탈·클러치 축의 근거',
-    ['hd15','cb15','tilt','steady','clw','clcp','onk','s3i'].map(function(k){ return _deepRow(name,pos,k); }).join('')+
+    ((me.ag||0)<MC_MIN_AG?'<div style="font-size:10px;color:var(--muted);margin-bottom:6px">API 기록 '+(me.ag||0)+'판 — '+MC_MIN_AG+'판부터 레이더 멘탈·클러치 축에 반영돼요 (지금은 중립 50)</div>':'')+
+    ['hd15','cb15','cpA','cpB','tilt','floor','clw','clcp','onk','s3i'].map(function(k){ return _deepRow(name,pos,k); }).join('')+
     '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px">'+
       cnt('구사일생',T.sdh+T.tlds,'체력 한 자릿수 생존 + 큰 피해 버틴 횟수 (통산)')+cnt('수적 열세 킬',T.onk,'통산')+cnt('아군 구출',T.sav,'통산')+cnt('역전 장로',T.edos,'상대 드래곤 영혼 상태에서 장로 처치 (통산)')+'</div>');
   h+=card('🛣️ 라인전 정밀 분석',POS_KR[pos]+' 비교',lan.map(function(k){ return _deepRow(name,pos,k); }).join(''));
@@ -1539,7 +1540,7 @@ function renderPlayer() {
     '<div style="display:flex;flex-direction:column;align-items:center;gap:12px">'+
     '<canvas id="rc" width="480" height="460" style="width:240px;height:230px"></canvas>'+
     '<div class="grade-list">'+
-    rKeys.map(function(cat,i){var sc=rVals[cat];var gr=r6?r6grade(sc):pgrd(sc, pgradeCuts()[cat]);return '<div class="gr-row" title="'+(r6?RADAR6_DESC[cat]+' · '+POS_KR[pos]+' 선수 대비 백분위':'')+'"><div class="gr-dot" style="background:'+rCols[i]+'"></div><div class="gr-cat">'+cat+'</div><div class="gr-bw"><div class="gr-bf" style="width:'+sc+'%;background:'+rCols[i]+';opacity:.7"></div></div><div class="gr-sc">'+Math.round(sc)+'</div><div class="gr-gd" style="color:'+gr.c+'">'+gr.g+'</div></div>';}).join('')+
+    rKeys.map(function(cat,i){var sc=rVals[cat];if(r6&&r6Thin(name,cat)) return '<div class="gr-row" title="'+RADAR6_DESC[cat]+'" style="opacity:.6"><div class="gr-dot" style="background:'+rCols[i]+'"></div><div class="gr-cat">'+cat+'</div><div class="gr-bw" style="background:repeating-linear-gradient(90deg,var(--dim) 0 4px,transparent 4px 8px)"></div><div class="gr-sc" style="font-size:9px;white-space:nowrap">'+_R6THIN[name]+'/'+MC_MIN_AG+'판</div><div class="gr-gd" style="color:var(--muted);font-size:10px;white-space:nowrap">부족</div></div>';var gr=r6?r6grade(sc):pgrd(sc, pgradeCuts()[cat]);return '<div class="gr-row" title="'+(r6?RADAR6_DESC[cat]+' · '+POS_KR[pos]+' 선수 대비 백분위':'')+'"><div class="gr-dot" style="background:'+rCols[i]+'"></div><div class="gr-cat">'+cat+'</div><div class="gr-bw"><div class="gr-bf" style="width:'+sc+'%;background:'+rCols[i]+';opacity:.7"></div></div><div class="gr-sc">'+Math.round(sc)+'</div><div class="gr-gd" style="color:'+gr.c+'">'+gr.g+'</div></div>';}).join('')+
     '</div></div></div>';
 
   M('elo');
@@ -2974,7 +2975,7 @@ var SC2_DEF={
   kut:['아군 포탑 아래 킬','회',2,false,'a'], knt:['적 포탑 근처 킬 (다이브)','회',2,false,'a'], dtp:['팀 받은 피해 비중','%',1,false,'a'],
   // 멘탈 (계산 지표): 15분 팀 골드 열세·우세 판 승률, 진 다음 판 CP 변화, 판별 CP 기복
   cb15:['역전력 (15분 열세 판 승률)','%',0,false,'a'], hd15:['굳히기 (15분 우세 판 승률)','%',0,false,'a'],
-  tilt:['틸트 저항 (진 다음 판 CP 변화)','',2,false,'x'], steady:['기복 (CP 편차)','',2,true,'x'],
+  tilt:['틸트 저항 (진 다음 판 CP 변화)','',2,false,'x'], steady:['기복 (CP 편차)','',2,true,'x'], floor:['바닥 CP (하위 25% 판 평균)','',2,false,'x'], cpB:['열세 판 CP (15분 골드 열세)','',2,false,'a'], cpA:['우세 판 CP (15분 골드 우세)','',2,false,'a'],
   // 클러치 (계산 지표): 25분 골드 차 3,000 이내 접전 판의 승률·CP
   clw:['접전 승률 (25분 3천 이내)','%',0,false,'a'], clcp:['접전 CP','',2,false,'a']
 };
@@ -3003,7 +3004,7 @@ function sc2Agg(){
       add('wr',p.team==='win'?100:0); add('cp',p.cp); add('dpm',p.dpm); add('sh',td[p.team]?p.dmg/td[p.team]*100:0);
       add('kp',tk[p.team]?(p.k+p.a)/tk[p.team]*100:0); add('d',p.d); add('vs',p.vs/m); add('cs',p.cs/m); add('gold',p.gold/m);
       add('cc',(p.champ==='녹턴'?p.cc/5:p.cc)/m); add('dt',p.dt/m);
-      add('cp2',p.cp*p.cp); if(prevLoss[g.no+'|'+p.name]) add('cpAL',p.cp);
+      add('cp2',p.cp*p.cp); if(prevLoss[g.no+'|'+p.name]) add('cpAL',p.cp); (o.cps=o.cps||[]).push(p.cp);
       o.k=(o.k||0)+p.k; o.dd=(o.dd||0)+p.d; o.a=(o.a||0)+p.a;
       var a=ag?apiP(g.no,p.name):null;
       if(a){ o.ag++; var am=ag.dur/60;
@@ -3019,18 +3020,21 @@ function sc2Agg(){
         add('wt20',a.wt20); add('ehs',a.ehs); add('iak',a.iak); add('pka',a.pka); add('kah',a.kah); add('kut',a.kut); add('knt',a.knt);
         if(typeof a.dtp==='number') add('dtp',a.dtp*100);
         var tg=function(t){ return ag.gd.length>t ? (p.team==='win'?ag.gd[t]:-ag.gd[t]) : null; }, g15=tg(15), g25=tg(25);
-        if(g15!==null && g15<0) add('cb15',p.team==='win'?100:0);
-        if(g15!==null && g15>0) add('hd15',p.team==='win'?100:0);
+        if(g15!==null && g15<0){ add('cb15',p.team==='win'?100:0); add('cpB',p.cp); }
+        if(g15!==null && g15>0){ add('hd15',p.team==='win'?100:0); add('cpA',p.cp); }
         if(g25!==null && Math.abs(g25)<=3000){ add('clw',p.team==='win'?100:0); add('clcp',p.cp); } }
     });
   });
   Object.keys(A).forEach(function(k){ var o=A[k]; o.m={}; Object.keys(o.s).forEach(function(x){ o.m[x]=o.s[x]/o.n[x]; }); o.m.kda=o.dd?(o.k+o.a)/o.dd:(o.k+o.a);
     o.m.steady=Math.sqrt(Math.max(0,(o.m.cp2||0)-o.m.cp*o.m.cp)); o.n.steady=o.n.cp;
+    if(o.cps&&o.cps.length){ var cs=o.cps.slice().sort(function(a,b){return a-b;}), q=Math.max(1,Math.round(cs.length/4)); o.m.floor=cs.slice(0,q).reduce(function(a,b){return a+b;},0)/q; o.n.floor=cs.length; }
     if(o.n.cpAL){ o.m.tilt=o.m.cpAL-o.m.cp; o.n.tilt=o.n.cpAL; } });
   _SC2=A; return A;
 }
 // 스카우팅 리포트 순위 판수 보정: 판수가 적으면 포지션 평균 쪽으로 당겨서 순위만 매김 (표시 값은 실제 평균)
 var SC2_C=5;
+// 멘탈·클러치 지표 (2026-12-14): 표본이 적은 지표라 판수 보정을 더 강하게(10), 원래 값이 같으면 같은 순위(동점 처리)
+var MC_KEYS=['cb15','hd15','tilt','floor','cpB','cpA','clw','clcp','onk','s3i','sav','surv'], MC_C=10, MC_MIN_AG=6;
 function sc2Rank(name,pos,key,adj){
   var A=sc2Agg(), me=A[name+'|'+pos], def=SC2_DEF[key]; if(!me) return null;
   var src=def[4], minG=scoutMinG(pos), minA=3;
@@ -3041,10 +3045,11 @@ function sc2Rank(name,pos,key,adj){
   var vals=pool.map(function(o){return o.m[key];}).sort(function(a,b){return a-b;});
   var avg=vals.reduce(function(s,x){return s+x;},0)/(vals.length||1);
   function nOf(o){ return src==='x'?o.g:(o.n[key]||0); }
-  function sv(o){ var n=nOf(o); return adj ? (o.m[key]*n+avg*SC2_C)/(n+SC2_C) : o.m[key]; }
-  var mine=sv(me);
-  var better=pool.filter(function(o){ return def[3]? sv(o)<mine : sv(o)>mine; }).length;
-  return {v:v, rank:better+1, total:pool.length, pct:pool.length>1?1-better/(pool.length-1):1, avg:avg, n:nOf(me), adj:!!adj};
+  var mc=MC_KEYS.indexOf(key)>=0, C=mc?MC_C:SC2_C;
+  function sv(o){ var n=nOf(o); return adj ? (o.m[key]*n+avg*C)/(n+C) : o.m[key]; }
+  var mine=sv(me), eq=0;
+  var better=pool.filter(function(o){ if(o===me) return false; if(mc && Math.abs(o.m[key]-v)<1e-9){ eq++; return false; } return def[3]? sv(o)<mine : sv(o)>mine; }).length;
+  return {v:v, rank:better+1, total:pool.length, pct:pool.length>1?1-(better+eq*0.5)/(pool.length-1):1, avg:avg, n:nOf(me), adj:!!adj};
 }
 function sc2Fmt(key,v){ var d=SC2_DEF[key]; var s=(d[2]===0?Math.round(v).toLocaleString():(Math.round(v*Math.pow(10,d[2]))/Math.pow(10,d[2])).toLocaleString()); return ((['gd15','csd15','xpd15'].indexOf(key)>=0&&v>0)?'+':'')+s+d[1]; }
 function sc2Col(p){ return p>=0.8?'#199473':p>=0.6?'#3368a0':p>=0.4?'#8a96a3':p>=0.2?'#c0882a':'#cf4444'; }
@@ -3059,6 +3064,7 @@ function sc2Neutral(pos,key){
   if(key==='jcs10' || key==='ejm') return pos!=='JUG';
   if(key==='lm10') return pos==='JUG'||pos==='SUP';
   if(key==='dtp') return !(pos==='TOP'||pos==='JUG'||pos==='SUP');
+  if(key==='sav') return !(pos==='SUP'||pos==='TOP');
   return false;
 }
 function sc2Bar(key,r,why,pos){
@@ -3515,7 +3521,7 @@ function recordBreaksHtml(){
 var RADAR6_KEYS=['라인전','전투','오브젝트','시야','생존','다양성','멘탈','클러치'];
 var RADAR6_COLORS=['#c07a10','#c33b6b','#7a5bd6','#3368a0','#199473','#2a9db5','#b8860f','#d0553b'];
 var RADAR6_AX={라인전:['gd15','csd15','xpd15','lpa','mcs','mlv'],전투:['kp','sh','dpm','sk','knt'],오브젝트:['obj','tur','fbp'],시야:['vs','wpm','wkm','cw','cwc','wt20','vsa'],생존:['d','tdd'],
-  멘탈:['cb15','hd15','tilt','steady'],클러치:['clw','clcp','onk','s3i','sav','surv']};
+  멘탈:['cb15','hd15','tilt','floor','cpB','cpA'],클러치:['clw','clcp','onk','s3i','sav','surv']};
 // 포지션별 축 구성 예외 (서폿: 전투 = 킬관여·분당 CC·적 묶기·분당 딜, 시야 = 기본 + 아군 회복·보호막)
 var RADAR6_AX_POS={SUP:{전투:['kp','cc','imm','dpm','iak'],시야:['vs','wpm','wkm','cw','cwc','wt20','ehs']},JUG:{오브젝트:['obj','tur','fbp','ejm']}};
 // 종합등급용 포지션별 축 가중치 (합 100)
@@ -3526,7 +3532,7 @@ var RADAR6_W={
   ADC:{라인전:18,전투:22,오브젝트:12,시야:8,생존:18,다양성:8,멘탈:7,클러치:7},
   SUP:{라인전:12,전투:17,오브젝트:12,시야:22,생존:12,다양성:8,멘탈:8,클러치:9}
 };
-var RADAR6_DESC={라인전:'15분 골드·CS·경험치 차이 · 라이엇 라인전 우위 판정 · 맞라인 최대 CS·레벨 차이',전투:'킬관여·팀 딜 비중·분당 딜·솔로킬·다이브 킬 (서폿: 킬관여·CC·적 묶기·분당 딜·아군과 묶고 잡은 킬)',오브젝트:'용·바론·전령 관여·포탑 딜·퍼블 (정글: 상대 정글 몬스터 포함)',시야:'분당 시야·와드 설치/제거·제어 와드·강가/상대 진영 제어 와드 유지·20분 전 와드 제거·맞라인 대비 시야 (서폿: 실질 회복·보호막 포함)',생존:'데스·사망 대기 시간 (탑·정글·서폿은 탱킹 효율 25% 포함)',다양성:'이 포지션 챔프 폭 · 3판+ 챔프 1개, 2판 0.67, 1판 0.33 (같은 포지션 순위)',멘탈:'역전력(15분 열세 판 승률)·굳히기(15분 우세 판 승률)·틸트 저항(진 다음 판 CP)·기복(판별 CP 편차, 작을수록 좋음)',클러치:'접전(25분 골드 차 3천 이내) 승률·CP · 수적 열세 킬 · CC 3번 맞고 생존 · 아군 구출 · 체력 한 자릿수/큰 피해 생존'};
+var RADAR6_DESC={라인전:'15분 골드·CS·경험치 차이 · 라이엇 라인전 우위 판정 · 맞라인 최대 CS·레벨 차이',전투:'킬관여·팀 딜 비중·분당 딜·솔로킬·다이브 킬 (서폿: 킬관여·CC·적 묶기·분당 딜·아군과 묶고 잡은 킬)',오브젝트:'용·바론·전령 관여·포탑 딜·퍼블 (정글: 상대 정글 몬스터 포함)',시야:'분당 시야·와드 설치/제거·제어 와드·강가/상대 진영 제어 와드 유지·20분 전 와드 제거·맞라인 대비 시야 (서폿: 실질 회복·보호막 포함)',생존:'데스·사망 대기 시간 (탑·정글·서폿은 탱킹 효율 25% 포함)',다양성:'이 포지션 챔프 폭 · 3판+ 챔프 1개, 2판 0.67, 1판 0.33 (같은 포지션 순위)',멘탈:'역전력·굳히기(15분 열세/우세 판 승률) · 열세/우세 판 CP · 틸트 저항(진 다음 판 CP) · 바닥 CP(못한 판 하위 25% 평균) — API 기록 6판부터 반영',클러치:'접전(25분 골드 차 3천 이내) 승률·CP · 수적 열세 킬 · CC 3번 맞고 생존 · 아군 구출(서폿·탑) · 체력 한 자릿수/큰 피해 생존 — API 기록 6판부터 반영'};
 // ── 레이더 '다양성' (포지션별): 그 포지션으로 뛴 판에서 쓴 챔피언만 센다 ──
 //  점수 = 숙련 가중 챔프 수: 챔프마다 min(판수,3)/3 (1판 0.33 · 2판 0.67 · 3판+ 1) 을 더한 값
 //  → 같은 포지션 선수끼리 순위를 매겨 백분위로 (다른 5개 축과 같은 방식)
@@ -3545,7 +3551,8 @@ function divPosRank(name,pos){
   var better=pool.filter(function(o){ return o.dv_>me.dv_+1e-9; }).length;
   return {pool:me.cp_, g:me.g, score:Math.round(me.dv_*10)/10, rank:better+1, total:pool.length, pct:pool.length>1?1-better/(pool.length-1):1};
 }
-var _R6={};
+var _R6={}, _R6THIN={};
+function r6Thin(name,ax){ return !!_R6THIN[name] && (ax==='멘탈'||ax==='클러치'); }
 function radar6(name){
   if(_R6[name]!==undefined) return _R6[name];
   var p=PLAYERS[name], pos=p.pos, me=sc2Agg()[name+'|'+pos];
@@ -3554,7 +3561,8 @@ function radar6(name){
   // 같은 포지션 안 백분위 (판수 보정 순위 — 판수가 적으면 평균 쪽으로)
   Object.keys(RADAR6_AX).forEach(function(ax){
     var keys=(RADAR6_AX_POS[pos]&&RADAR6_AX_POS[pos][ax])||RADAR6_AX[ax];
-    var ps=keys.map(function(k){ var r=sc2Rank(name,pos,k,true); return r?r.pct:null; }).filter(function(v){return v!==null;});
+    if((ax==='멘탈'||ax==='클러치') && (me.ag||0)<MC_MIN_AG){ o[ax]=50; _R6THIN[name]=me.ag||0; return; }   // 표본 부족: 중립 50 (종합등급에 가점·감점 없음)
+    var ps=keys.filter(function(k){ return !sc2Neutral(pos,k); }).map(function(k){ var r=sc2Rank(name,pos,k,true); return r?r.pct:null; }).filter(function(v){return v!==null;});
     o[ax]=ps.length?Math.round(ps.reduce(function(s,v){return s+v;},0)/ps.length*100):50;
   });
   // 생존: 덜 죽기(데스·사망 대기) 75% + 탱킹 효율 25% — 탱킹 효율은 탑·정글·서폿만
