@@ -4479,10 +4479,11 @@ function renderAward(){
         var mcs = posChamps(p.name, ps).slice(0,AW_MOST);
         var strips = mcs.map(function(mc){
           var c=mc[0], st=playerChampStatPos(p.name, c, ps), id=CMAP[c]||CMAPN[String(c).replace(/\s+/g,'')];
-          // 챔피언 주인 헤더와 같은 일러스트: 직접 올린 그림(CHAMP_ART) → 지정 스킨(CHAMP_SKIN) → 기본 로딩 일러스트
-          var ca=id&&CHAMP_ART[id], img, dat;
+          // 그 챔피언의 현재 주인일 때만 주인 헤더와 같은 일러스트: 직접 올린 그림(CHAMP_ART) → 지정 스킨(CHAMP_SKIN) / 아니면 기본 로딩 일러스트
+          var own=false; try{ var ow=ownersNow()[c]; own=!!(ow&&ow.name===p.name); }catch(e){}
+          var ca=own&&id&&CHAMP_ART[id], img, dat;
           if(ca){ img='background-image:url('+ca.src+')'; dat=' data-fx="'+ca.f[0]+'" data-fy="'+ca.f[1]+'" data-iw="'+ca.w+'" data-ih="'+ca.h+'"'; }
-          else { img = id ? 'background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/loading/'+id+'_'+(CHAMP_SKIN[id]||0)+'.jpg)' : 'background:#2a3340'; dat=' data-fx="'+(CHAMP_FACE_X[id]||0.5)+'"'; }
+          else { img = id ? 'background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/loading/'+id+'_'+((own&&CHAMP_SKIN[id])||0)+'.jpg)' : 'background:#2a3340'; dat=' data-fx="'+(CHAMP_FACE_X[id]||0.5)+'"'; }
           return '<div class="aw-st" title="'+c+' '+st.games+'전 '+st.wins+'승 '+st.losses+'패"><div class="aw-im"'+dat+' style="'+img+'"></div><div class="aw-lb">'+
             '<span class="aw-rec"><em class="w">'+st.wins+'W</em> <em class="l">'+st.losses+'L</em></span><span class="aw-pct">'+st.wr+'%</span></div></div>';
         }).join('');
