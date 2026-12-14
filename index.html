@@ -3448,6 +3448,33 @@ function apiAwardCardsHtml(){
   }).join('');
 }
 // ── 2026-12-14 어워드: 클러치상 · 역대 명장면 (승률 모델 기반) ──
+// 2026-12-14 클러치상 아래 3종 (브레인스토밍 ②·B-6·C-11) — 새 지표라 판수 예외 없음
+function awardFlowExtraHtml(win,gcount){
+  var act=function(n){ return !isHidden(n) && (gcount[n]||0)>=AWARD_FIRST_MIN; };
+  var row=function(i,n,txt){ return '<div class="obs-row" style="cursor:pointer" onclick="goPlayer(\''+n+'\')">'+['🥇','🥈','🥉'][i]+' <b>'+n+'</b> — '+txt+'</div>'; };
+  var none='<div style="font-size:11px;color:var(--muted)">아직 기준을 채운 선수가 없어요</div>';
+  var all=GAME_DETAILS.slice().sort(function(a,b){return a.no-b.no;});
+  // 🔄 역전승상: 최근 30경기 · 15분 골드 열세 판에서 거둔 승리
+  var cb={}; win.forEach(function(g){ var a=apiG(g.no); if(!a||a.gd.length<=15) return; g.players.forEach(function(p){ var v=p.team==='win'?a.gd[15]:-a.gd[15]; if(v<0){ var o=cb[p.name]=cb[p.name]||{n:0,w:0}; o.n++; if(p.team==='win') o.w++; } }); });
+  var cbR=Object.keys(cb).filter(function(n){ return act(n) && cb[n].n>=3 && cb[n].w>0; }).sort(function(a,b){ return cb[b].w-cb[a].w || cb[b].w/cb[b].n-cb[a].w/cb[a].n; }).slice(0,3);
+  // 💎 잠재력상: 본인 최근 20판 중 CP 상위 8판 평균 (통산 10판+)
+  var pot=Object.keys(gcount).filter(function(n){ return act(n) && PLAYERS[n] && PLAYERS[n].games>=10; }).map(function(n){
+    var cps=all.map(function(g){ return g.players.filter(function(p){return p.name===n;})[0]; }).filter(Boolean).slice(-20).map(function(p){return p.cp;}).sort(function(a,b){return b-a;}).slice(0,8);
+    return {n:n, v:cps.reduce(function(s,x){return s+x;},0)/cps.length}; }).sort(function(a,b){return b.v-a.v;}).slice(0,3);
+  // 📈 기량발전상: 본인 최근 10판 평균 CP − 그 이전 평균 CP (이전 5판+)
+  var imp=Object.keys(gcount).filter(act).map(function(n){
+    var cps=all.map(function(g){ return g.players.filter(function(p){return p.name===n;})[0]; }).filter(Boolean).map(function(p){return p.cp;});
+    if(cps.length<15) return null; var r=cps.slice(-10), b=cps.slice(0,-10), av=function(a){return a.reduce(function(s,x){return s+x;},0)/a.length;};
+    return {n:n, a:av(b), b:av(r), d:av(r)-av(b)}; }).filter(function(x){return x && x.d>0;}).sort(function(a,b){return b.d-a.d;}).slice(0,3);
+  var r2=function(v){return Math.round(v*100)/100;};
+  var cbH='<div class="ct" style="margin-top:14px">🔄 역전승상 <span class="ct-sub">최근 30경기 · 15분 골드 열세 판에서 뒤집은 승리 · 열세 3판+</span></div>'+
+      (cbR.length?cbR.map(function(n,i){ var o=cb[n]; return row(i,n,'열세 '+o.n+'판 중 '+o.w+'승 ('+Math.round(o.w/o.n*100)+'%)'); }).join(''):none);
+  var bot='<div class="two-col" style="gap:14px;margin-top:4px"><div><div class="ct" style="margin-top:14px">💎 잠재력상 <span class="ct-sub">최근 20판 중 CP 상위 8판 평균 · 통산 10판+</span></div>'+
+      (pot.length?pot.map(function(x,i){ return row(i,x.n,'상위 8판 평균 CP '+r2(x.v)); }).join(''):none)+
+    '</div><div><div class="ct" style="margin-top:14px">📈 기량발전상 <span class="ct-sub">최근 10판 평균 CP − 그 이전 평균 · 통산 15판+</span></div>'+
+      (imp.length?imp.map(function(x,i){ return row(i,x.n,'CP '+r2(x.a)+' → '+r2(x.b)+' (+'+r2(x.d)+')'); }).join(''):none)+'</div></div>';
+  return {left:cbH, bottom:bot};
+}
 function awardFlowHtml(){
   var win=GAME_DETAILS.slice(-AWARD_WINDOW), cl={};
   win.forEach(function(g){ var a=apiG(g.no); if(!a||a.gd.length<=25) return; var tg=a.gd[25]; if(Math.abs(tg)>3000) return;
@@ -3458,10 +3485,12 @@ function awardFlowHtml(){
   // 순위·표시 제외 선수가 킬로 관여한 장면은 빼고 다음 장면으로 채움
   var ms=[]; GAME_DETAILS.forEach(function(g){ wpMoments(g.no,99).filter(function(m){ return !(m.who||[]).some(isHidden); }).slice(0,2).forEach(function(m){ m.no=g.no; m.date=g.date; ms.push(m); }); });
   ms.sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d);});
+  var ex=awardFlowExtraHtml(win,gcount);
   var h='<div class="card fi fi2" style="margin-top:14px"><div class="two-col" style="gap:14px"><div><div class="ct">🧊 클러치상 <span class="ct-sub">최근 30경기 · 25분 골드 차 3천 이내 접전 3판+ · 승률 순</span></div>'+
     (cand.length?cand.map(function(n,i){ var o=cl[n]; return '<div class="obs-row" style="cursor:pointer" onclick="goPlayer(\''+n+'\')">'+['🥇','🥈','🥉'][i]+' <b>'+n+'</b> — 접전 '+o.n+'판 '+o.w+'승 ('+Math.round(o.w/o.n*100)+'%) · CP '+(Math.round(o.cp/o.n*100)/100)+'</div>'; }).join('')
-      :'<div style="font-size:11px;color:var(--muted)">아직 기준을 채운 선수가 없어요</div>')+'</div>'+
-    '<div><div class="ct">🎬 역대 명장면 <span class="ct-sub">한 분 동안 한 팀의 승률을 가장 크게 끌어올린 장면</span></div>'+momentsHtml(ms.slice(0,5),true)+'</div></div></div>';
+      :'<div style="font-size:11px;color:var(--muted)">아직 기준을 채운 선수가 없어요</div>')+
+    ex.left+'</div>'+
+    '<div><div class="ct">🎬 역대 명장면 <span class="ct-sub">한 분 동안 한 팀의 승률을 가장 크게 끌어올린 장면</span></div>'+momentsHtml(ms.slice(0,5),true)+'</div></div>'+ex.bottom+'</div>';
   return h;
 }
 // ── W2. 이달의 선수 ──
