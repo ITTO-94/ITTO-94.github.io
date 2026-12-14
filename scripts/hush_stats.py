@@ -8,15 +8,21 @@ HERE=os.path.dirname(os.path.abspath(__file__)); DATA=os.path.join(HERE,'..','da
 def nm_fix(n): return n
 K=20;DIV=400;ALPHA=0.25;M=0.30;BETA=0.10;S=5
 # ELO 개인 활약(CP) 보정 강화: 57경기부터 0.25→0.60 (2026-12-06 이명우 확정 · 테스트 기간 · 지난 경기는 그대로)
-ALPHA2=0.60; ALPHA2_FROM=57
+ALPHA2=0.60; ALPHA2_FROM=1   # 2026-12-14: 1경기부터 소급 (이명우 확정)
 # 하루 시리즈(같은 날·같은 팀 구성) 가중치: 57경기부터 (2026-12-06 이명우 확정)
 #  2:0 완승 → 2번째 판 승·패 모두 ×1.1 / 2:1 역전(패-승-승) → 3번째 판 승 ×1.25, 패 ×1.15
 #  연승·연패 배율 × 시리즈 배율 합계 상한 ×1.8
 # ELO 기대 승률 = 시딩(밸런스 점수) 예상 승률 (2026-12-06 이명우 확정 · A안) — 매칭 기준과 점수 기준 통일
 #  data/seeding.json 에 그날 시딩 값이 있으면 사용, 없으면 50:50 · 56경기까지는 기존(양 팀 ELO 평균) 그대로
-SEED_EW_FROM=57
+SEED_EW_FROM=1   # 2026-12-14: 1경기부터 소급 — 시딩 기록 없는 판은 50:50 (이명우 확정)
 _SEEDP=os.path.join(DATA,'seeding.json'); SEEDING=json.load(open(_SEEDP,encoding='utf-8')) if os.path.exists(_SEEDP) else {}
-SERIES_FROM=57; SER_SWEEP=1.10; SER_CB_W=1.25; SER_CB_L=1.15; MULT_CAP=1.8
+SERIES_FROM=1;  # 2026-12-14 소급
+SER_SWEEP=1.10; SER_CB_W=1.25; SER_CB_L=1.15; MULT_CAP=1.8
+# 배치 시스템 (2026-12-14 이명우 확정 · 1경기부터 소급)
+#  1차 배치: 첫 5판 ×2.0 / 2차 준배치: 6~20판 ×1.5 / 21판째부터 ×1.0
+#  연승·시리즈 배율 상한(1.8)과 별개로 곱함
+PLACE_N=5; PLACE_M=2.0; SEMI_N=20; SEMI_M=1.5
+def place_mult(played): return PLACE_M if played<PLACE_N else SEMI_M if played<SEMI_N else 1.0
 def clamp(v,lo,hi):return max(lo,min(hi,v))
 GAMESRC=json.load(open(os.path.join(DATA,'games.json'),encoding='utf-8'))
 NG=len(GAMESRC)
@@ -176,10 +182,11 @@ def series_mult(gi):
     if seq==['W']: return SER_SWEEP,SER_SWEEP
     if seq==['L','W']: return SER_CB_W,SER_CB_L
     return 1.0,1.0
-elo=defaultdict(lambda:1000.0);streak={};hist=defaultdict(lambda:[1000])
+elo=defaultdict(lambda:1000.0);played=defaultdict(int);streak={};hist=defaultdict(lambda:[1000])
 # ELO_FREEZE: 50경기까지의 ELO는 기존 값 고정 (2026-11-25 이명우 확정 — API 교정으로 수치가 바뀌어도 ELO는 유지)
 #  · 고정 대상 = elo_frozen50.json 에 있는 선수 (11/19 대타 교정 대상 게스트 6명은 제외 → 새로 계산)
-_FZ=json.load(open(os.path.join(DATA,'elo_frozen50.json'),encoding='utf-8')) if os.path.exists(os.path.join(DATA,'elo_frozen50.json')) else None
+#  → 2026-12-14 배치 시스템 소급으로 고정 해제 (이명우 확정). 파일은 기록용으로 남김
+_FZ=None
 for _gix,(wins,loses,cp_avg) in enumerate(games):
     _A=ALPHA2 if _gix+1>=ALPHA2_FROM else ALPHA
     if _FZ and _gix==_FZ['after']:
@@ -197,12 +204,13 @@ for _gix,(wins,loses,cp_avg) in enumerate(games):
         perf=clamp((cp-cp_avg)/cp_avg*_A,-M,M) if cp_avg>0 and isinstance(cp,(int,float)) else 0
         st=streak.get(n,('',0));sc=(1+min(st[1]-1,S)*BETA) if st[0]=='W' and st[1]>=2 else 1.0
         sc=min(sc*_sw,MULT_CAP)
-        elo[n]+=K*(1-eW)*(1+perf)*sc
+        elo[n]+=K*(1-eW)*(1+perf)*sc*place_mult(played[n])
     for n,cp in loses:
         perf=clamp((cp-cp_avg)/cp_avg*_A,-M,M) if cp_avg>0 and isinstance(cp,(int,float)) else 0
         st=streak.get(n,('',0));sc=(1+min(st[1]-1,S)*BETA) if st[0]=='L' and st[1]>=2 else 1.0
         sc=min(sc*_sl,MULT_CAP)
-        elo[n]+=K*(0-(1-eW))*(1-perf)*sc
+        elo[n]+=K*(0-(1-eW))*(1-perf)*sc*place_mult(played[n])
+    for n,_ in wins+loses: played[n]+=1
     for n,_ in wins:
         st=streak.get(n,('',0));streak[n]=('W',st[1]+1 if st[0]=='W' else 1);hist[n].append(round(elo[n]))
     for n,_ in loses:
