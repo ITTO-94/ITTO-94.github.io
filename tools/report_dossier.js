@@ -29,7 +29,7 @@ function opt(k){ const i=args.indexOf(k); return i>=0?args[i+1]:null; }
    var P0=PLAYERS[n], L=[];
    var rows=playerRows(n); rows.sort(function(a,b){return a.no-b.no;});
    var ri=playerRankInfo(n), pr=posRecord(n);
-   L.push('### '+n+' | 주'+PK[P0.pos]+' | '+P0.games+'전 '+P0.wins+'승('+P0.wr+'%) | ELO '+P0.elo+' '+(tierOf(P0.elo).name||JSON.stringify(tierOf(P0.elo)))+' | ELO순위 '+ri.eloRank+'/'+ri.total+' | MVP '+((MA[n]||{}).mvp||0)+' ACE '+((MA[n]||{}).ace||0)+' | 날짜 '+rows[0].date+'~'+rows[rows.length-1].date+' ('+new Set(rows.map(function(r){return r.date})).size+'회 참가)');
+   L.push('### '+n+' | 주'+PK[P0.pos]+' | '+P0.games+'전 '+P0.wins+'승('+P0.wr+'%)'+(inPlacement(n)?' | '+placeLabel(n)+' (ELO '+P0.elo+', 순위 비공개)':' | ELO '+P0.elo+' '+tierOf(P0.elo).label+' | ELO순위 '+ri.eloRank+'/'+ri.total+(placeLabel(n)?' | '+placeLabel(n):''))+' | MVP '+((MA[n]||{}).mvp||0)+' ACE '+((MA[n]||{}).ace||0)+' | 날짜 '+rows[0].date+'~'+rows[rows.length-1].date+' ('+new Set(rows.map(function(r){return r.date})).size+'회 참가)');
    L.push('라인: '+Object.keys(pr).filter(function(k){return pr[k].g}).map(function(k){return PK[k]+' '+pr[k].g+'전'+pr[k].w+'승'}).join(', '));
    L.push('통산: KDA '+P0.kda+' ('+P0.k+'/'+P0.d+'/'+P0.a+') CP '+P0.cp_avg+' (best '+P0.cp_best+' worst '+P0.cp_worst+') DPM '+P0.dpm+' 딜비중 '+P0.dpmPct+'% KP '+P0.kp+'% VSPM '+P0.vspm+' CSPM '+P0.cs_per_min+' GPM '+P0.gpm+' 챔프 '+P0.champPool+'종');
    // champs
