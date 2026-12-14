@@ -558,6 +558,7 @@ var GRADE_RECENT_PEN = [[8,0],[6,0.15],[4,0.30],[2,0.50],[0,0.70]];   // [최근
 function recentPenalty(r){ for(var i=0;i<GRADE_RECENT_PEN.length;i++) if(r>=GRADE_RECENT_PEN[i][0]) return GRADE_RECENT_PEN[i][1]; return 0.7; }
 var GRADE_CUT = {OP:72, S:65, A:58, B:50, C:42, D:34};
 var GRADE_RECENT_WINDOW = 30;   // 리그 전체 최근 30경기
+var GRADE_PEN_EXEMPT = ['예담'];   // 판수·최근 출전 조건 미적용 (2026-12-14 운영자 지정)
 function recentGames(p){
   var nos = GAME_DETAILS.map(function(g){ return g.no; }).sort(function(a,b){ return b-a; }).slice(0, GRADE_RECENT_WINDOW);
   return GAME_DETAILS.filter(function(g){ return nos.indexOf(g.no) >= 0 && g.players.some(function(x){ return x.name === p.name; }); }).length;
@@ -577,7 +578,7 @@ function totalGrade(p){
   var A=gradeAxes(p), W=A.r6?RADAR6_W[p.pos]:null, raw=_gscore(A.ax,1,W), g=p.games, r=recentGames(p), got=null, val=raw;
   var order=['OP','S','A','B'];
   for(var i=0;i<order.length;i++){
-    var G=order[i], f=Math.min(1,g/GRADE_REQ[G])*(1-recentPenalty(r)), v=_gscore(A.ax,f,W);
+    var G=order[i], f=GRADE_PEN_EXEMPT.indexOf(p.name)>=0?1:Math.min(1,g/GRADE_REQ[G])*(1-recentPenalty(r)), v=_gscore(A.ax,f,W);
     if(v>=GRADE_CUT[G]){ got=G; val=v; break; }
   }
   if(!got){ got=_ggrade(raw); if('OP S A B'.indexOf(got)>=0) got='C'; val=raw; }   // 판수 조건을 하나도 못 채우면 C부터
@@ -586,7 +587,7 @@ function totalGrade(p){
   var up={OP:Infinity,S:GRADE_CUT.OP,A:GRADE_CUT.S,B:GRADE_CUT.A,C:GRADE_CUT.B,D:GRADE_CUT.C,F:GRADE_CUT.D}[got];
   if(val>=up) val=up-0.01;
   var st=GSTYLE[got];
-  var rp=recentPenalty(r), why = pen ? (g<GRADE_REQ[natural]?natural+' 등급은 통산 '+GRADE_REQ[natural]+'판부터':'')+(g<GRADE_REQ[natural]&&rp?' · ':'')+(rp?'최근 30경기 '+r+'판 출전(−'+Math.round(rp*100)+'%)':'') : '';
+  var rp=GRADE_PEN_EXEMPT.indexOf(p.name)>=0?0:recentPenalty(r), why = pen ? (g<GRADE_REQ[natural]?natural+' 등급은 통산 '+GRADE_REQ[natural]+'판부터':'')+(g<GRADE_REQ[natural]&&rp?' · ':'')+(rp?'최근 30경기 '+r+'판 출전(−'+Math.round(rp*100)+'%)':'') : '';
   return (_TG[p.name]={g:got, c:st.c, bg:st.bg, bd:st.bd, adj:val, raw:raw, capped:pen, natural:natural, why:why, r6:A.r6, recent:r});
 }
 function adjTotal(p){ return totalGrade(p).adj; }
