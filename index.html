@@ -558,7 +558,7 @@ var GRADE_RECENT_PEN = [[8,0],[6,0.15],[4,0.30],[2,0.50],[0,0.70]];   // [최근
 function recentPenalty(r){ for(var i=0;i<GRADE_RECENT_PEN.length;i++) if(r>=GRADE_RECENT_PEN[i][0]) return GRADE_RECENT_PEN[i][1]; return 0.7; }
 var GRADE_CUT = {OP:70, S:64, A:57, B:48.5, C:43, D:36.5};   // 2026-12-14 8축 개편: 예전 6축 등급 분포(인원 비율)를 그대로 맞추도록 다시 잡음 (이전 OP72·S65·A58·B50·C42·D34)
 var GRADE_RECENT_WINDOW = 30;   // 리그 전체 최근 30경기
-var GRADE_PEN_EXEMPT = ['예담'];   // 판수·최근 출전 조건 미적용 (2026-12-14 운영자 지정) — 종합등급·어워드 공통
+var GRADE_PEN_EXEMPT = ['예담','이또'];   // 판수·최근 출전 조건 미적용 (2026-12-14 운영자 지정) — 종합등급·어워드 공통
 function penExempt(n){ return GRADE_PEN_EXEMPT.indexOf(n)>=0; }
 function recentGames(p){
   var nos = GAME_DETAILS.map(function(g){ return g.no; }).sort(function(a,b){ return b-a; }).slice(0, GRADE_RECENT_WINDOW);
