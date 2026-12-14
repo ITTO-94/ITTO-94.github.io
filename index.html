@@ -474,7 +474,7 @@ function piwaAvg(pos){
   return (v && v>0.05) ? v : ((POS_AVG[pos]&&POS_AVG[pos].PIWA)||1);
 }
 // ── 순위·표시 제외 선수 (기록은 유지, 순위/어워드/듀오 목록에서만 제외) ──
-var RANK_HIDDEN = [];   // 순위·표시 제외 선수 (현재 없음)
+var RANK_HIDDEN = ['제무'];   // 순위·표시 제외 선수 (2026-12-14 운영자 지정: 제무)
 function isHidden(n){ return RANK_HIDDEN.indexOf(n) >= 0; }
 function visiblePlayers(){ return Object.values(PLAYERS).filter(function(p){ return !isHidden(p.name); }); }
 // ── 배치 시스템 (2026-12-14 이명우 확정 · ELO는 1경기부터 소급) ──
