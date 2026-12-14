@@ -4000,13 +4000,15 @@ function champGrowthFill(champ,elId){
 
 
 // ── MVP / ACE 시스템 (게임별 CP 기준: MVP=승리팀 1위, ACE=패배팀 1위) ──
-function mvpAceData(){
-  var per = {};  // name → {mvp, ace, mvpChamps:{champ:n}, aceChamps:{champ:n}}
-  GAME_DETAILS.slice(-30).forEach(function(g){
+function mvpAceData(n){
+  var per = {};  // name → {mvp, ace, mvpChamps:{champ:n}, aceChamps:{champ:n}, mvpLast, aceLast}
+  var src = GAME_DETAILS.slice().sort(function(a,b){return a.no-b.no;});
+  if(n!==0) src = src.slice(-(n||30));
+  src.forEach(function(g){
     var w = g.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
     var l = aceOf(g);
-    if(w){ per[w.name]=per[w.name]||{mvp:0,ace:0,mvpChamps:{},aceChamps:{}}; per[w.name].mvp++; per[w.name].mvpChamps[w.champ]=(per[w.name].mvpChamps[w.champ]||0)+1; }
-    if(l){ per[l.name]=per[l.name]||{mvp:0,ace:0,mvpChamps:{},aceChamps:{}}; per[l.name].ace++; per[l.name].aceChamps[l.champ]=(per[l.name].aceChamps[l.champ]||0)+1; }
+    if(w){ per[w.name]=per[w.name]||{mvp:0,ace:0,mvpChamps:{},aceChamps:{}}; per[w.name].mvp++; per[w.name].mvpLast=g.no; per[w.name].mvpChamps[w.champ]=(per[w.name].mvpChamps[w.champ]||0)+1; }
+    if(l){ per[l.name]=per[l.name]||{mvp:0,ace:0,mvpChamps:{},aceChamps:{}}; per[l.name].ace++; per[l.name].aceLast=g.no; per[l.name].aceChamps[l.champ]=(per[l.name].aceChamps[l.champ]||0)+1; }
   });
   return per;
 }
@@ -4455,6 +4457,34 @@ function metricFirst(m){
   });
   return sorted[0];
 }
+// ── 어워드: MVP·ACE 최다 획득 (최근 10경기 ↔ 통산) · 동률이면 더 최근에 받은 선수 먼저 ──
+var AW_MA_MODE='r10';
+function setAwMa(m){ AW_MA_MODE=m; var e=document.getElementById('awMaBox'); if(e) e.innerHTML=awMaInner(); }
+function awMaInner(){
+  var all=AW_MA_MODE==='all', ma=mvpAceData(all?0:10);
+  var src=GAME_DETAILS.slice().sort(function(a,b){return a.no-b.no;}), rg=all?src:src.slice(-10);
+  var period=all?'통산 '+src.length+'경기':'최근 10경기 · #'+rg[0].no+'~#'+rg[rg.length-1].no+' ('+rg[0].date.slice(5)+'~'+rg[rg.length-1].date.slice(5)+')';
+  function rank(k){ return Object.keys(ma).filter(function(n){return !isHidden(n);}).map(function(n){return {name:n, cnt:ma[n][k], last:ma[n][k+'Last']||0};}).filter(function(x){return x.cnt>0;}).sort(function(a,b){return b.cnt-a.cnt || b.last-a.last;}).slice(0,5); }
+  var mvpRank=rank('mvp'), aceRank=rank('ace');
+  function maRow(x, i, color, unit){
+    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:var(--bg2);border:1px solid var(--dim);margin-bottom:6px">'+
+      '<span style="font-size:11px;color:var(--muted);width:16px">'+(i+1)+'</span>'+
+      '<div style="width:22px;height:22px;flex-shrink:0">'+tierIconN(x.name,PLAYERS[x.name]?PLAYERS[x.name].elo:1000,22)+'</div>'+
+      '<span class="pn" style="flex:1;font-size:13px" onclick="goPlayer(\''+x.name+'\')">'+x.name+'</span>'+
+      '<span style="font-size:16px;font-weight:900;font-family:Rajdhani,sans-serif;color:'+color+'">'+x.cnt+unit+'</span></div>';
+  }
+  function tab(m,t){ var on=AW_MA_MODE===m; return '<span onclick="setAwMa(\''+m+'\')" style="cursor:pointer;padding:5px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid '+(on?'#b8860f':'var(--dim)')+';background:'+(on?'rgba(184,134,15,.1)':'var(--bg2)')+';color:'+(on?'#b8860f':'var(--muted)')+'">'+t+'</span>'; }
+  var empty='<div style="padding:14px;text-align:center;font-size:11px;color:var(--muted)">데이터 없음</div>';
+  return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+tab('r10','최근 10경기')+tab('all','통산')+
+      '<span style="font-size:11px;color:var(--muted);margin-left:4px">'+period+' · 동률이면 최근에 받은 순</span></div>'+
+    '<div class="two-col" style="grid-template-columns:1fr 1fr"><div>'+
+      '<div class="card fi"><div class="ct" style="color:#b8860f">👑 MVP 최다 획득 <span style="font-weight:400;color:var(--muted);margin-left:6px">승리팀 CP 1위</span></div>'+
+      (mvpRank.length?mvpRank.map(function(x,i){return maRow(x,i,'#b8860f','회');}).join(''):empty)+'</div>'+
+    '</div><div>'+
+      '<div class="card fi fi1"><div class="ct" style="color:#75879b">🛡️ ACE 최다 획득 <span style="font-weight:400;color:var(--muted);margin-left:6px">패배팀 CP 1위</span></div>'+
+      (aceRank.length?aceRank.map(function(x,i){return maRow(x,i,'#75879b','회');}).join(''):empty)+'</div>'+
+    '</div></div>';
+}
 function renderAward(){
   var players = awardPlayers();
   var POS = ['TOP','JUG','MID','ADC','SUP'];
@@ -4531,24 +4561,8 @@ function renderAward(){
   html += '</div></div>';
   html += awardFlowHtml();
 
-  // MVP / ACE 최다 획득
-  var ma = mvpAceData();
-  var mvpRank = Object.keys(ma).filter(function(n){return !isHidden(n);}).map(function(n){return {name:n, cnt:ma[n].mvp};}).filter(function(x){return x.cnt>0;}).sort(function(a,b){return b.cnt-a.cnt;}).slice(0,5);
-  var aceRank = Object.keys(ma).filter(function(n){return !isHidden(n);}).map(function(n){return {name:n, cnt:ma[n].ace};}).filter(function(x){return x.cnt>0;}).sort(function(a,b){return b.cnt-a.cnt;}).slice(0,5);
-  function maRow(x, i, color, unit){
-    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:var(--bg2);border:1px solid var(--dim);margin-bottom:6px">'+
-      '<span style="font-size:11px;color:var(--muted);width:16px">'+(i+1)+'</span>'+
-      '<div style="width:22px;height:22px;flex-shrink:0">'+tierIconN(x.name,PLAYERS[x.name]?PLAYERS[x.name].elo:1000,22)+'</div>'+
-      '<span class="pn" style="flex:1;font-size:13px" onclick="goPlayer(\''+x.name+'\')">'+x.name+'</span>'+
-      '<span style="font-size:16px;font-weight:900;font-family:Rajdhani,sans-serif;color:'+color+'">'+x.cnt+unit+'</span></div>';
-  }
-  html += '<div class="two-col" style="grid-template-columns:1fr 1fr;margin-top:14px"><div>';
-  html += '<div class="card fi"><div class="ct" style="color:#b8860f">👑 MVP 최다 획득 <span style="font-weight:400;color:var(--muted);margin-left:6px">승리팀 CP 1위</span></div>'+
-    (mvpRank.length?mvpRank.map(function(x,i){return maRow(x,i,'#b8860f','회');}).join(''):'<div style="padding:14px;text-align:center;font-size:11px;color:var(--muted)">데이터 없음</div>')+'</div>';
-  html += '</div><div>';
-  html += '<div class="card fi fi1"><div class="ct" style="color:#75879b">🛡️ ACE 최다 획득 <span style="font-weight:400;color:var(--muted);margin-left:6px">패배팀 CP 1위</span></div>'+
-    (aceRank.length?aceRank.map(function(x,i){return maRow(x,i,'#75879b','회');}).join(''):'<div style="padding:14px;text-align:center;font-size:11px;color:var(--muted)">데이터 없음</div>')+'</div>';
-  html += '</div></div>';
+  // MVP / ACE 최다 획득 (최근 10경기 ↔ 통산 전환)
+  html += '<div id="awMaBox" style="margin-top:14px">'+awMaInner()+'</div>';
 
   // Rookie of the Season (최근 15경기 구간 ELO 최대 급등)
   (function(){
@@ -4641,7 +4655,8 @@ function renderAward(){
         '<div class="sc-val" style="color:var(--text2);font-size:17px">'+rc.fmt(best.v)+'</div>'+
         '<div class="sc-rank" style="color:var(--muted)">'+best.name+' · '+best.champ+' · #'+best.no+'</div></div>';
     }).join('');
-    // MVP/ACE 최다 달성자 (다른 역대기록과 동일 포맷)
+    // MVP/ACE 최다 달성자 (다른 역대기록과 동일 포맷 · 역대 기록이라 통산 기준)
+    var ma = mvpAceData(0);
     var mvpBest = Object.keys(ma).filter(function(n){return !isHidden(n);}).map(function(n){return {name:n,cnt:ma[n].mvp};}).sort(function(a,b){return b.cnt-a.cnt;})[0];
     var aceBest = Object.keys(ma).filter(function(n){return !isHidden(n);}).map(function(n){return {name:n,cnt:ma[n].ace};}).sort(function(a,b){return b.cnt-a.cnt;})[0];
     if(mvpBest && mvpBest.cnt > 0){
