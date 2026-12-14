@@ -852,6 +852,13 @@ function reportEligibility(){
   return rich >= 10 ? {min:10, recent:10} : {min:3, recent:null};
 }
 
+var SYN_MIN=5, SYN_K=10;
+function synergyAll(name){
+  var rec={};
+  GAME_DETAILS.forEach(function(g){ var me=g.players.filter(function(p){return p.name===name;})[0]; if(!me) return;
+    g.players.forEach(function(p){ if(p.name===name || p.team!==me.team || isHidden(p.name)) return; var o=rec[p.name]=rec[p.name]||{name:p.name,games:0,wins:0}; o.games++; if(me.team==='win') o.wins++; }); });
+  return Object.keys(rec).map(function(k){ var o=rec[k]; o.wr=Math.round(o.wins/o.games*100); o.adj=(o.wins+SYN_K/2)/(o.games+SYN_K); return o; });
+}
 function analyzeePlayer(name){
   var p = PLAYERS[name];
   var elig = reportEligibility();
@@ -883,13 +890,15 @@ function analyzeePlayer(name){
     bestChamp = {label:pick.champ, detail:pick.g+'전 '+Math.round(pick.wr*100)+'%'};
   }
 
-  // 꿀조합 (자격 기준 판수 이상 함께)
-  var duos = (typeof duoStats==='function') ? duoStats(name) : [];
-  var synMin = elig.min;
-  var synergy = duos.filter(function(d){return d.games>=synMin && d.wr>=50;}).sort(function(a,b){return b.wr-a.wr||b.games-a.games;}).slice(0,3);
-  if(!synergy.length) synergy = duos.filter(function(d){return d.games>=Math.max(2,synMin-1) && d.wr>50;}).sort(function(a,b){return b.wr-a.wr||b.games-a.games;}).slice(0,3);
+  // 꿀조합 (2026-12-14 이명우 확정): 통산 · 같은 팀 5판+ · 승률 50% 초과 · 상위 3명
+  //  순서 = 판수 보정 승률 (함께한 판에 50% 가상 판 SYN_K판을 더해 계산 → 판수가 많고 꾸준히 이긴 조합이 위)
+  var synergy = synergyAll(name).filter(function(d){return d.games>=SYN_MIN && d.wr>50;})
+    .sort(function(a,b){return b.adj-a.adj||b.games-a.games;}).slice(0,3);
+  //  5판+가 3명이 안 되면 3~4판 팀원으로 빈자리를 채우고 '표본 적음' 표시
+  if(synergy.length<3){ var fill=synergyAll(name).filter(function(d){return d.games>=3 && d.games<SYN_MIN && d.wr>50;}).sort(function(a,b){return b.adj-a.adj||b.games-a.games;}).slice(0,3-synergy.length);
+    fill.forEach(function(d){ d.thin=true; }); synergy=synergy.concat(fill); }
 
-  return {qualified:qualified, minGames:elig.min, needMore:Math.max(0,elig.min-p.games),
+  return {qualified:qualified, minGames:elig.min, synMin:SYN_MIN, needMore:Math.max(0,elig.min-p.games),
     analysis: PLAYER_REPORTS[name] || null,
     form:form, bestPos:bestPos, bestChamp:bestChamp, synergy:synergy};
 }
@@ -1430,16 +1439,16 @@ function renderPlayer() {
 
     // 꿀조합
     html += '<div style="background:var(--bg2);border:1px solid var(--dim);border-radius:9px;padding:11px 13px">'+
-      '<div style="font-size:10px;font-weight:700;color:var(--gold);margin-bottom:8px">🍯 꿀조합 <span style="font-weight:400;color:var(--muted)">함께하면 이기는 팀원 · '+report.minGames+'판+ 기준</span></div>';
+      '<div style="font-size:10px;font-weight:700;color:var(--gold);margin-bottom:8px">🍯 꿀조합 <span style="font-weight:400;color:var(--muted)">함께하면 이기는 팀원 · 통산 '+report.synMin+'판+ 기준</span></div>';
     if(report.synergy.length){
       html += report.synergy.map(function(s){
         return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0">'+
-          '<span class="pn" style="flex:1;font-size:13px;font-weight:600" onclick="goPlayer(\''+s.name+'\')">'+s.name+'</span>'+
+          '<span class="pn" style="flex:1;font-size:13px;font-weight:600" onclick="goPlayer(\''+s.name+'\')">'+s.name+(s.thin?'<span style="font-size:9px;font-weight:400;color:var(--muted);margin-left:5px">표본 적음</span>':'')+'</span>'+
           '<span style="font-size:10px;color:var(--muted)">'+s.games+'전 '+s.wins+'승 '+(s.games-s.wins)+'패</span>'+
           '<span style="font-size:14px;font-weight:700;font-family:Rajdhani,sans-serif;color:var(--green);width:44px;text-align:right">'+s.wr+'%</span></div>';
       }).join('');
     } else {
-      html += '<div style="font-size:11px;color:var(--muted)">아직 함께 '+report.minGames+'판 이상 뛴 팀원이 적어요</div>';
+      html += '<div style="font-size:11px;color:var(--muted)">함께 3판 이상 뛰고 승률 50%를 넘긴 팀원이 아직 없어요</div>';
     }
     html += '</div></div>';
   })();
