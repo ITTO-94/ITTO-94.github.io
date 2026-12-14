@@ -1,0 +1,677 @@
+{
+ "_doc": "API 저장 항목의 사용처 등록부. status: used(코드에서 쓰는 중) · planned(반영 예정, 빠뜨리면 안 됨) · unused(일부러 안 씀, 이유 필수). uses: site=index.html, cp=scripts/hush_stats.py. tools/check_metrics.py 가 매 업데이트마다 검사.",
+ "fields": {
+  "n": {
+   "label": "선수명",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "ch": {
+   "label": "챔피언(영문)",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "lv": {
+   "label": "레벨",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "win": {
+   "label": "승패",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "pos": {
+   "label": "라이엇 포지션",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "it": {
+   "label": "아이템",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "tr": {
+   "label": "장신구",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "sp": {
+   "label": "소환사 주문",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "ru": {
+   "label": "룬",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "so": {
+   "label": "스킬 순서",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "bo": {
+   "label": "아이템 구매 순서",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "png": {
+   "label": "핑 종류별",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "pngT": {
+   "label": "핑 합계",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "mk": {
+   "label": "멀티킬",
+   "status": "used",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:멀티킬"
+   ]
+  },
+  "ls": {
+   "label": "최대 연속킬",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "fb": {
+   "label": "퍼스트 블러드",
+   "status": "used",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2:fbp",
+    "badge"
+   ]
+  },
+  "ft": {
+   "label": "첫 포탑",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:퍼스트 타워·공성 대장"
+   ]
+  },
+  "sk": {
+   "label": "솔로킬",
+   "status": "used",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2",
+    "radar:전투",
+    "badge:솔킬왕"
+   ]
+  },
+  "ssh": {
+   "label": "스킬샷 적중",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "ssd": {
+   "label": "스킬샷 회피",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "sav": {
+   "label": "아군 구출",
+   "status": "used",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:생명의 은인·수호신",
+    "radar:클러치"
+   ]
+  },
+  "imm": {
+   "label": "적 묶기",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "cw": {
+   "label": "제어 와드 설치",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "wp": {
+   "label": "와드 설치",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "wk": {
+   "label": "와드 제거",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "tdd": {
+   "label": "사망 대기 시간",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "ll": {
+   "label": "최장 생존",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "mit": {
+   "label": "피해 경감",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "hs": {
+   "label": "아군 회복·보호막",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "tur": {
+   "label": "포탑 딜",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "obd": {
+   "label": "오브젝트 딜",
+   "status": "unused",
+   "note": "용·바론 관여(drg·bar·her)로 대신 봄"
+  },
+  "drg": {
+   "label": "용 관여",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "bar": {
+   "label": "바론 관여",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "her": {
+   "label": "전령 관여",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "stl": {
+   "label": "오브젝트 스틸",
+   "status": "used",
+   "uses": [
+    "site"
+   ]
+  },
+  "pl": {
+   "label": "포탑 방패 채굴",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:공성 대장"
+   ]
+  },
+  "tk": {
+   "label": "포탑 파괴 관여",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "gd15": {
+   "label": "15분 골드 차",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "csd15": {
+   "label": "15분 CS 차",
+   "status": "used",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:CS 장인·라인 삭제"
+   ]
+  },
+  "xpd15": {
+   "label": "15분 경험치 차",
+   "status": "used",
+   "uses": [
+    "site",
+    "cp"
+   ]
+  },
+  "lpa": {
+   "label": "라인전 우위 (라이엇 판정)",
+   "status": "planned",
+   "uses": [
+    "site",
+    "cp"
+   ],
+   "to": [
+    "sc2",
+    "radar:라인전",
+    "cp3:lane",
+    "award"
+   ]
+  },
+  "elpa": {
+   "label": "초반 라인전 우위",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2",
+    "radar:라인전"
+   ]
+  },
+  "mcs": {
+   "label": "맞라인 최대 CS 차",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2",
+    "radar:라인전",
+    "badge:CS 장인"
+   ]
+  },
+  "mlv": {
+   "label": "맞라인 최대 레벨 차",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2",
+    "radar:라인전"
+   ]
+  },
+  "lm10": {
+   "label": "10분 미니언",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2(라이너)"
+   ]
+  },
+  "jcs10": {
+   "label": "10분 정글 CS",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2(정글)"
+   ]
+  },
+  "ejm": {
+   "label": "상대 정글 몬스터 처치",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2(정글)",
+    "badge:침투조"
+   ]
+  },
+  "tbjs": {
+   "label": "정글 생성 전 킬 관여",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:침투조"
+   ]
+  },
+  "vsa": {
+   "label": "맞라인 대비 시야 점수 우위",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2",
+    "radar:시야"
+   ]
+  },
+  "onk": {
+   "label": "수적 열세 킬",
+   "status": "planned",
+   "uses": [
+    "site",
+    "cp"
+   ],
+   "to": [
+    "radar:클러치",
+    "badge:1대다",
+    "cp3:pick"
+   ]
+  },
+  "sdh": {
+   "label": "체력 한 자릿수 생존",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "radar:클러치",
+    "badge:구사일생"
+   ]
+  },
+  "tlds": {
+   "label": "큰 피해 받고 생존",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "radar:클러치"
+   ]
+  },
+  "s3i": {
+   "label": "한타에서 CC 3번 맞고 생존",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "radar:클러치"
+   ]
+  },
+  "edos": {
+   "label": "상대 영혼 상태에서 장로",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:역전의 주역",
+    "radar:클러치"
+   ]
+  },
+  "fla": {
+   "label": "무손실 에이스",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:완벽한 한타"
+   ]
+  },
+  "mkd": {
+   "label": "최대 킬 열세",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "radar:멘탈"
+   ]
+  },
+  "kut": {
+   "label": "아군 포탑 아래 킬",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2"
+   ]
+  },
+  "knt": {
+   "label": "적 포탑 근처 킬 (다이브)",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2"
+   ]
+  },
+  "qsk": {
+   "label": "빠른 솔로킬",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2"
+   ]
+  },
+  "ace15": {
+   "label": "15분 전 에이스",
+   "status": "unused",
+   "note": "내전에서 거의 안 나와 이색 기록 후보로만 보관"
+  },
+  "cwc": {
+   "label": "강가·상대 진영 제어 와드 유지율",
+   "status": "planned",
+   "uses": [
+    "site",
+    "cp"
+   ],
+   "to": [
+    "sc2",
+    "radar:시야",
+    "cp3:vis",
+    "award",
+    "badge:시야 장악"
+   ]
+  },
+  "wt20": {
+   "label": "20분 전 와드 제거",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2",
+    "radar:시야"
+   ]
+  },
+  "ehs": {
+   "label": "실질 회복·보호막",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2(서폿)",
+    "badge:수호천사"
+   ]
+  },
+  "bs": {
+   "label": "버프 스틸",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "badge:침투조"
+   ]
+  },
+  "iak": {
+   "label": "아군과 묶고 잡은 킬",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2",
+    "radar:전투(서폿)"
+   ]
+  },
+  "pka": {
+   "label": "아군과 함께 끊은 킬",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2"
+   ]
+  },
+  "kah": {
+   "label": "매복 킬",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2"
+   ]
+  },
+  "tdp": {
+   "label": "팀 딜 비중 (라이엇)",
+   "status": "unused",
+   "note": "사이트 계산값(sh)과 같아 중복"
+  },
+  "dtp": {
+   "label": "팀 받은 피해 비중",
+   "status": "planned",
+   "uses": [
+    "site"
+   ],
+   "to": [
+    "sc2(탱킹)"
+   ]
+  }
+ },
+ "frames": {
+  "label": "선수별 분당 골드·경험치·CS·위치 (data/frames.json)",
+  "status": "planned",
+  "uses": [
+   "site"
+  ],
+  "to": [
+   "승률 그래프 보강",
+   "승률 기여도",
+   "성장 곡선",
+   "동선",
+   "침투조",
+   "radar:멘탈(열세 구간 회복)"
+  ]
+ },
+ "derived": {
+  "_doc": "API 원본이 아닌 계산 지표 (레이더 멘탈·클러치 축)",
+  "comeback15": {
+   "label": "역전력: 15분 열세 판 승률",
+   "status": "planned",
+   "to": [
+    "radar:멘탈"
+   ]
+  },
+  "close15": {
+   "label": "굳히기: 15분 우세 판 승률",
+   "status": "planned",
+   "to": [
+    "radar:멘탈"
+   ]
+  },
+  "tilt": {
+   "label": "틸트 저항: 진 다음 판 CP 변화",
+   "status": "planned",
+   "to": [
+    "radar:멘탈"
+   ]
+  },
+  "steady": {
+   "label": "기복 (CP 표준편차, 낮을수록 좋음)",
+   "status": "planned",
+   "to": [
+    "radar:멘탈"
+   ]
+  },
+  "clutchwr": {
+   "label": "25분 접전 승률·CP",
+   "status": "planned",
+   "to": [
+    "radar:클러치",
+    "badge:클러치"
+   ]
+  }
+ }
+}

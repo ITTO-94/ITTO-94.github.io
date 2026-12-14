@@ -27,6 +27,24 @@ PING_KEYS = ['allInPings', 'assistMePings', 'basicPings', 'commandPings', 'dange
              'retreatPings', 'visionClearedPings']
 MON = {'DRAGON': 'D', 'BARON_NASHOR': 'B', 'RIFTHERALD': 'H', 'HORDE': 'G', 'ATAKHAN': 'A'}
 SUMMARY = []
+# ── 2026-12-14 확장: 도전과제(challenges) 저장 항목 — 짧은 키: 라이엇 필드명 (값이 없으면 저장 안 함)
+#   B 라인전·정글 / C 멘탈·클러치 / D 시야·팀플. 사용처는 data/metric_registry.json 에 등록 (tools/check_metrics.py 가 검사)
+CHAL_EXTRA = {
+    # B
+    'lpa': 'laningPhaseGoldExpAdvantage', 'elpa': 'earlyLaningPhaseGoldExpAdvantage', 'mcs': 'maxCsAdvantageOnLaneOpponent',
+    'mlv': 'maxLevelLeadLaneOpponent', 'lm10': 'laneMinionsFirst10Minutes', 'jcs10': 'jungleCsBefore10Minutes',
+    'ejm': 'enemyJungleMonsterKills', 'tbjs': 'takedownsBeforeJungleMinionSpawn', 'vsa': 'visionScoreAdvantageLaneOpponent',
+    # C
+    'onk': 'outnumberedKills', 'sdh': 'survivedSingleDigitHpCount', 'tlds': 'tookLargeDamageSurvived',
+    's3i': 'survivedThreeImmobilizesInFight', 'edos': 'elderDragonKillsWithOpposingSoul', 'fla': 'flawlessAces',
+    'mkd': 'maxKillDeficit', 'kut': 'killsUnderOwnTurret', 'knt': 'killsNearEnemyTurret', 'qsk': 'quickSoloKills',
+    'ace15': 'acesBefore15Minutes',
+    # D
+    'cwc': 'controlWardTimeCoverageInRiverOrEnemyHalf', 'wt20': 'wardTakedownsBefore20M', 'ehs': 'effectiveHealAndShielding',
+    'bs': 'buffsStolen', 'iak': 'immobilizeAndKillWithAlly', 'pka': 'pickKillWithAlly', 'kah': 'killAfterHiddenWithAlly',
+    'tdp': 'teamDamagePercentage', 'dtp': 'damageTakenOnTeamPercentage',
+}
+FRAMES = {}   # A: 경기 번호 → {선수: [[누적골드, 경험치, CS, x, y], ...분 단위]} → data/frames.json (사이트가 필요할 때만 불러옴)
 
 
 def log(s):
@@ -175,6 +193,9 @@ def to_game(no, m, t, accounts, ckr):
                  png={k.replace('Pings', ''): p[k] for k in PING_KEYS if p.get(k)},
                  so=''.join(skills.get(i, [])[:18]), bo=buys.get(i, []))
         r['pngT'] = sum(r['png'].values())
+        for sk_, rk_ in CHAL_EXTRA.items():
+            v = c.get(rk_)
+            if isinstance(v, (int, float)) and not isinstance(v, bool): r[sk_] = round(v, 3) if isinstance(v, float) else v
         if f15:
             me = f15[str(i)]
             opp = [q for q in parts if q['teamId'] != p['teamId'] and q.get('teamPosition') == p.get('teamPosition')]
@@ -184,6 +205,15 @@ def to_game(no, m, t, accounts, ckr):
                 r['csd15'] = (me['minionsKilled'] + me['jungleMinionsKilled']) - (o['minionsKilled'] + o['jungleMinionsKilled'])
                 r['xpd15'] = me['xp'] - o['xp']
         rows.append(r)
+    if t:
+        fr = {}
+        for f in t['info']['frames']:
+            for k, v in f['participantFrames'].items():
+                n = names.get(int(k))
+                if not n: continue
+                pos = v.get('position') or {}
+                fr.setdefault(n, []).append([v['totalGold'], v['xp'], v['minionsKilled'] + v['jungleMinionsKilled'], pos.get('x', 0), pos.get('y', 0)])
+        FRAMES[str(no)] = fr
     detail = dict(m=m['metadata']['matchId'], v='.'.join(info['gameVersion'].split('.')[:2]), dur=dur, gd=gd, k=kills, o=objs, p=rows)
     return game, detail
 
@@ -241,9 +271,44 @@ def main():
         if not new: log('  새 경기 없음')
     else:
         log('■ RIOT_API_KEY 가 없어 경기 조회는 건너뜀')
+    # ── 지난 경기 다시 받기 (REFETCH="all" 또는 "8-59", "57,58") — api_details·frames 만 새로 쓰고 games.json(CP·ELO 입력)은 그대로
+    rf = os.environ.get('REFETCH', '').strip()
+    if rf and KEY:
+        nos = sorted(int(k) for k in details)
+        if rf != 'all':
+            want = set()
+            for part in rf.replace(' ', '').split(','):
+                if '-' in part: a, b = part.split('-'); want.update(range(int(a), int(b) + 1))
+                elif part: want.add(int(part))
+            nos = [n for n in nos if n in want]
+        log(f"■ 지난 경기 다시 받기: {len(nos)}판")
+        ckr = champ_kr_map(games)
+        for n in nos:
+            mid = details[str(n)].get('m')
+            m = get(f'/lol/match/v5/matches/{mid}') if mid else None
+            t = get(f'/lol/match/v5/matches/{mid}/timeline') if m else None
+            if not m: log(f"  ⚠ #{n} {mid} 못 받음 — 기존 기록 유지"); continue
+            old = details[str(n)]
+            _, d = to_game(n, m, t, accounts, ckr)
+            # 이름은 기존 기록을 따른다 (빌린 계정·대타·수동 교정 보존) — 같은 챔피언끼리 짝지어 새 이름 → 기존 이름
+            ren = {}
+            for r in d['p']:
+                o = next((x for x in old['p'] if x.get('ch') == r.get('ch')), None)
+                if o and o['n'] != r['n']: ren[r['n']] = o['n']
+            if ren:
+                f = lambda x: ren.get(x, x)
+                for r in d['p']: r['n'] = f(r['n'])
+                for e in d['k']: e[3], e[4], e[5] = f(e[3]), f(e[4]), [f(a) for a in e[5]]
+                for o in d['o']: o[4] = f(o[4])
+                if str(n) in FRAMES: FRAMES[str(n)] = {f(k): v for k, v in FRAMES[str(n)].items()}
+                log(f"  #{n} 이름 기존 기록대로 맞춤: " + ', '.join(f'{a}→{b}' for a, b in ren.items()))
+            details[str(n)] = d
+        log(f"  완료 — 경기 결과(games.json)는 바꾸지 않음")
     apply_bans(games, os.environ.get('BANS', ''))
     save('games.json', games, compact=True)
     save('api_details.json', details, compact=True)
+    if FRAMES:
+        fr_all = load('frames.json', {}); fr_all.update(FRAMES); save('frames.json', fr_all, compact=True)
     save('accounts.json', accounts)
     save('state.json', state)
     nb = [g['no'] for g in games[-10:] if not g.get('bans')]
