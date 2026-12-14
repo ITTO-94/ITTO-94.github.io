@@ -2602,7 +2602,7 @@ function wpMoments(no,n){
     var who=Object.keys(kc).sort(function(a,b){return kc[b]-kc[a];}).map(function(n){ return n+(kc[n]>1?' '+kc[n]+'킬':' 킬'); });
     var ob={}; ev.o.forEach(function(o){ var k=OBJ_KR[o[1]]||'오브젝트'; ob[k]=(ob[k]||0)+1; });
     var obs=Object.keys(ob).map(function(k){ return k+(ob[k]>1?' '+ob[k]+'개':''); });
-    ms.push({t:t, d:dl, from:wp[t-1], to:wp[t], side:side, who:Object.keys(kc), desc:(who.concat(obs).join(' · ')||'성장 차이 누적')});
+    ms.push({no:no, t:t, d:dl, from:wp[t-1], to:wp[t], side:side, who:Object.keys(kc), lead:Object.keys(kc).sort(function(a,b){return kc[b]-kc[a];})[0]||null, desc:(who.concat(obs).join(' · ')||'성장 차이 누적')});
   }
   ms.sort(function(a,b){return Math.abs(b.d)-Math.abs(a.d);});
   return ms.slice(0,n||3);
@@ -2632,17 +2632,24 @@ function wpaBarsHtml(no,max){
       '<div style="flex:1;height:9px;background:var(--bg2);border-radius:5px;overflow:hidden;border:1px solid var(--dim)"><div style="width:'+Math.max(2,Math.round(r.v/mx*100))+'%;height:100%;background:'+col+'"></div></div>'+
       '<b style="width:44px;text-align:right;font-family:Rajdhani,sans-serif;font-size:13px">'+r.v.toFixed(1)+'</b></div>'; }).join('');
 }
+function momentLead(m){
+  if(m.lead) return m.lead;
+  var g=GAME_DETAILS.filter(function(x){return x.no===m.no;})[0]; if(!g) return null;
+  var t=m.side===1?'win':'lose', c=g.players.filter(function(p){return p.team===t && !isHidden(p.name);}).sort(function(a,b){return b.cp-a.cp;})[0];
+  return c?c.name:null;
+}
 function momentsHtml(list,showNo){
-  // 2026-12-14: '승리팀/패배팀 쪽으로'가 번갈아 나오던 표기를 정리 → 항상 '장면을 만든 팀' 기준으로 승률이 오른 폭을 보여주고, 그 팀이 결국 이겼는지만 태그로 표시
+  // 2026-12-14: 장면을 만든 팀 기준으로 통일 ('OO 팀' = 그 장면 최다 킬 선수, 킬이 없으면 그 팀 CP 1위)
+  //  태그: 그 팀이 이겼으면 '승리로 이어짐', 졌으면 '반격 · 경기는 패배' (장면 자체는 그 팀 승률을 올린 순간)
   return list.map(function(m,i){ var won=m.side===1, col=won?'#3368a0':'#cf4444';
-    var a=won?m.from:100-m.from, b=won?m.to:100-m.to;
-    var tag=won?'<span style="font-size:10px;font-weight:800;color:#199473;background:rgba(25,148,115,.1);border:1px solid rgba(25,148,115,.35);border-radius:4px;padding:0 5px;margin-left:4px">🏆 그 팀 승리</span>'
-               :'<span style="font-size:10px;font-weight:800;color:#8a96a3;background:var(--bg1);border:1px solid var(--dim);border-radius:4px;padding:0 5px;margin-left:4px">그 팀 패배</span>';
+    var a=won?m.from:100-m.from, b=won?m.to:100-m.to, ld=momentLead(m), team=ld?ld+' 팀':'한 팀';
+    var tag=won?'<span style="font-size:10px;font-weight:800;color:#199473;background:rgba(25,148,115,.1);border:1px solid rgba(25,148,115,.35);border-radius:4px;padding:0 5px;margin-left:4px;white-space:nowrap">🏆 승리로 이어짐</span>'
+               :'<span style="font-size:10px;font-weight:800;color:#b86a1d;background:rgba(194,106,29,.08);border:1px solid rgba(194,106,29,.3);border-radius:4px;padding:0 5px;margin-left:4px;white-space:nowrap">⚔️ 반격 · 경기는 패배</span>';
     return '<div style="display:flex;gap:8px;padding:6px 8px;background:var(--bg2);border:1px solid var(--dim);border-radius:7px;margin-bottom:5px;font-size:11px">'+
       '<b style="font-family:Rajdhani,sans-serif;font-size:16px;color:'+col+';width:16px">'+(i+1)+'</b><div style="min-width:0">'+
-      '<div style="font-weight:700;color:var(--text2)">'+(showNo?'#'+m.no+' · ':'')+m.t+'분 · <span style="color:'+col+'">+'+Math.abs(m.d).toFixed(0)+'%p</span>'+tag+'</div>'+
-      '<div style="color:var(--text2)">'+m.desc+'</div>'+
-      '<div style="color:var(--muted);font-size:10px">이 장면으로 그 팀 승률 '+a.toFixed(0)+'% → '+b.toFixed(0)+'%</div></div></div>'; }).join('');
+      '<div style="font-size:10px;color:var(--muted);font-weight:700">'+(showNo?'#'+m.no+' · ':'')+m.t+'분'+tag+'</div>'+
+      '<div style="font-weight:800;color:var(--text2);margin:1px 0">'+team+' 승률 '+a.toFixed(0)+'% → <span style="color:'+col+'">'+b.toFixed(0)+'%</span> <span style="color:'+col+';font-family:Rajdhani,sans-serif">+'+Math.abs(m.d).toFixed(0)+'%p</span></div>'+
+      '<div style="color:var(--muted)">'+m.desc+'</div></div></div>'; }).join('');
 }
 // 선수별 분당 데이터 (data/frames.json) — 필요할 때 한 번만 불러옴
 var _FRAMES=null, _FRQ=[];
