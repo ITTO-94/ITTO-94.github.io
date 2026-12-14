@@ -2865,15 +2865,23 @@ function scoutingHtml(name, posFilter){
 var BADGE_DEF=[
   // id, 아이콘, 이름, 등급, 기준 설명
   ['penta','🖐️','펜타킬',4,'펜타킬 달성'],
-  ['comeback','🔄','역전의 주역',4,'2,000골드 이상 뒤지던 경기를 뒤집은 팀의 CP 1위'],
+  ['hattrick','🎩','해트트릭',4,'본인 출전 3판 연속 MVP','s'],
+  ['perfect','⚾','퍼펙트 게임',4,'상대에게 포탑·용·전령·바론을 하나도 내주지 않고 승리한 팀의 CP 1위'],
+  ['bloomer','🐢','대기만성',4,'15분에 맞라인보다 1,000골드 이상 뒤졌지만 그 판 MVP'],
+  ['comeback','🔄','역전의 주역',3,'3,000골드 이상 뒤지던 경기를 뒤집은 팀의 CP 1위'],
+  ['awaken','🌅','각성',3,'3연패 이상 중에 MVP로 연패 탈출','s'],
+  ['cold','🌨️','콜드게임',3,'25분 안에 1만 골드 차로 이긴 팀의 CP 1위'],
   ['quadra','💫','쿼드라킬',3,'쿼드라킬 달성'],
   ['steal','🦹','오브젝트 스틸',3,'용·바론·전령을 스틸'],
   ['carry','⚡','하드 캐리',3,'팀 딜의 35% 이상을 넣고 승리'],
-  ['lane','🛣️','라인전 압승',2,'15분에 맞라인보다 골드 +1,500 이상'],
+  ['clutch','🧊','클러치',2,'25분에도 골드 차 3,000 이내였던 접전을 이긴 팀의 CP 1위'],
+  ['career','📈','커리어 하이',2,'본인 통산 최고 CP 경신 (5판 이상 뛴 뒤부터)','s'],
+  ['savior','🚑','생명의 은인',2,'죽을 뻔한 아군을 2번 이상 살린 경기 최다'],
+  ['lane','🛣️','라인전 압승',2,'15분에 맞라인보다 골드 +2,500 이상'],
   ['triple','✨','트리플킬',2,'트리플킬 달성'],
   ['nodeath','🕊️','노데스',2,'한 번도 죽지 않고 킬관여 50% 이상'],
-  ['solo','⚔️','솔킬왕',2,'경기 최다 솔로킬 (2회 이상)'],
-  ['objk','🐉','오브젝트 사냥꾼',2,'경기 최다 용·바론·전령 관여 (3회 이상)'],
+  ['solo','⚔️','솔킬왕',2,'경기 최다 솔로킬 (4회 이상)'],
+  ['objk','🐉','오브젝트 사냥꾼',2,'경기 최다 용·바론·전령 관여 (5회 이상)'],
   ['fb','🩸','퍼스트 블러드',1,'경기 첫 킬'],
   ['tower','🏰','포탑 철거반',1,'경기 최다 포탑 딜 (5,000 이상)'],
   ['snipe','🎯','스킬샷 저격수',1,'경기 최다 스킬샷 적중 (30회 이상)'],
@@ -2882,8 +2890,30 @@ var BADGE_DEF=[
   ['tank','🧱','최전방',1,'경기 최다 받은 피해 + 경감 피해'],
   ['angel','💚','수호천사',1,'서포터 중 최다 아군 회복·보호막 (5,000 이상)'],
   ['vision','👁️','시야 지배자',1,'경기 최고 분당 시야 (2.5 이상)'],
-  ['sweep','🧹','와드 청소부',1,'경기 최다 와드 제거 (10개 이상)']
+  ['sweep','🧹','와드 청소부',1,'경기 최다 와드 제거 (10개 이상)'],
+  ['bounty','💰','현상금 사냥꾼',1,'6연속 킬 중인 상대를 끊음'],
+  ['combo','🤝','환상의 콤비',1,'한 판에 같은 팀원과 킬·어시를 12번 이상 합작']
 ];
+// 'story' 배지(6번째 값 's'): 한 판이 아니라 흐름(연속 MVP·연패 탈출·개인 최고)을 보는 배지 — 도감에서 따로 묶어 보여줌
+function isStoryBadge(id){ return BADGE_BY[id] && BADGE_BY[id][5]==='s'; }
+// 경기별 MVP와 선수별 흐름(연속 MVP·연패·개인 최고 CP) 미리 계산
+var _STORY=null;
+function storyIndex(){
+  if(_STORY) return _STORY;
+  var out={}, st={};
+  GAME_DETAILS.slice().sort(function(a,b){return a.no-b.no;}).forEach(function(g){
+    var w=g.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0], o=out[g.no]={mvp:w?w.name:null, ev:{}};
+    g.players.forEach(function(p){
+      var s=st[p.name]=st[p.name]||{run:0,ls:0,max:null,n:0}, isM=(o.mvp===p.name), ev=[];
+      if(isM && s.run+1>=3) ev.push(['hattrick','연속 MVP '+(s.run+1)+'판째']);
+      if(isM && s.ls>=3) ev.push(['awaken',s.ls+'연패를 MVP로 끊음']);
+      if(s.n>=5 && s.max!==null && p.cp>s.max) ev.push(['career','통산 최고 CP '+p.cp+' (종전 '+s.max+')']);
+      if(ev.length) o.ev[p.name]=ev;
+      s.run=isM?s.run+1:0; s.ls=p.team==='win'?0:s.ls+1; s.max=s.max===null?p.cp:Math.max(s.max,p.cp); s.n++;
+    });
+  });
+  return (_STORY=out);
+}
 var BADGE_BY={}; BADGE_DEF.forEach(function(b){ BADGE_BY[b[0]]=b; });
 var BADGE_TIER=['','일반','희귀','영웅','전설'], BADGE_TCOL=['','#6b7d90','#3368a0','#7a5bd6','#b8860f'];
 var _GB={};
@@ -2904,15 +2934,15 @@ function gameBadges(no){
       if(p.mk[3]) add(p.n,'penta','펜타킬 '+p.mk[3]+'회'); else if(p.mk[2]) add(p.n,'quadra','쿼드라킬 '+p.mk[2]+'회'); else if(p.mk[1]) add(p.n,'triple','트리플킬 '+p.mk[1]+'회');
       if(p.fb===2) add(p.n,'fb');
       if(p.stl>0) add(p.n,'steal','에픽 몬스터 스틸 '+p.stl+'회');
-      if(typeof p.gd15==='number' && p.gd15>=1500) add(p.n,'lane','15분 골드 +'+p.gd15.toLocaleString());
+      if(typeof p.gd15==='number' && p.gd15>=2500) add(p.n,'lane','15분 골드 +'+p.gd15.toLocaleString());
     });
-    if(g.gd.length && Math.min.apply(null,g.gd)<=-2000){
+    if(g.gd.length && Math.min.apply(null,g.gd)<=-3000){
       var w=d.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
       if(w) add(w.name,'comeback','최대 '+(-Math.min.apply(null,g.gd)).toLocaleString()+'골드 열세 역전 · CP '+w.cp);
     }
     var am=g.dur/60, t;
-    if((t=top(function(p){return p.sk;},2))) add(t.p.n,'solo','솔로킬 '+t.v+'회');
-    if((t=top(function(p){return p.drg+p.bar+p.her;},3))) add(t.p.n,'objk','용·바론·전령 관여 '+t.v+'회');
+    if((t=top(function(p){return p.sk;},4))) add(t.p.n,'solo','솔로킬 '+t.v+'회');
+    if((t=top(function(p){return p.drg+p.bar+p.her;},5))) add(t.p.n,'objk','용·바론·전령 관여 '+t.v+'회');
     if((t=top(function(p){return p.tur;},5000))) add(t.p.n,'tower','포탑 딜 '+t.v.toLocaleString());
     if((t=top(function(p){return p.ssh;},30))) add(t.p.n,'snipe','스킬샷 적중 '+t.v+'회');
     if((t=top(function(p){return p.ssd;},20))) add(t.p.n,'dodge','스킬샷 회피 '+t.v+'회');
@@ -2924,14 +2954,39 @@ function gameBadges(no){
     if(sup) add(sup.n,'angel','아군 회복·보호막 '+sup.hs.toLocaleString());
     var vb=null,vv=0; d.players.forEach(function(x){ var v=x.vs/d.durMin; if(v>vv){vv=v;vb=x.name;} });
     if(vb && vv>=2.5) add(vb,'vision','분당 시야 '+(Math.round(vv*100)/100));
+    // ── 2026-12-14 신규 (팀 결과형은 이긴 팀 CP 1위에게) ──
+    var mvpP=d.players.filter(function(p){return p.team==='win';}).sort(function(a,b){return b.cp-a.cp;})[0];
+    if(mvpP){
+      var lostObj=(g.o||[]).some(function(o){ return o[3]===0; });
+      if(g.o && !lostObj) add(mvpP.name,'perfect','상대에게 오브젝트·포탑 0개 허용');
+      var ma=apiP(no,mvpP.name);
+      if(ma && typeof ma.gd15==='number' && ma.gd15<=-1000) add(mvpP.name,'bloomer','15분 골드 '+ma.gd15.toLocaleString()+' → MVP');
+      var fin=g.gd.length?g.gd[g.gd.length-1]:0;
+      if(g.dur<1500 && fin>=10000) add(mvpP.name,'cold',Math.floor(g.dur/60)+'분 · 골드 +'+fin.toLocaleString());
+      if(g.gd.length>25 && Math.abs(g.gd[25])<=3000) add(mvpP.name,'clutch','25분 골드 차 '+(g.gd[25]>0?'+':'')+g.gd[25].toLocaleString());
+    }
+    var sv=g.p.slice().sort(function(a,b){return (b.sav||0)-(a.sav||0);})[0];
+    if(sv && (sv.sav||0)>=2) add(sv.n,'savior','아군 구출 '+sv.sav+'회');
+    if(g.k && g.k.length){
+      var ks={}, bh={};
+      g.k.forEach(function(e){ var kl=e[3], vc=e[4]; if(kl && (ks[vc]||0)>=6){ (bh[kl]=bh[kl]||[]).push(vc+' '+ks[vc]+'연속킬'); } if(kl) ks[kl]=(ks[kl]||0)+1; ks[vc]=0; });
+      Object.keys(bh).forEach(function(n){ add(n,'bounty',bh[n].join(', ')+' 저지'); });
+      var pr={};
+      g.k.forEach(function(e){ (e[5]||[]).forEach(function(a){ if(!e[3]) return; var key=[e[3],a].sort().join('|'); pr[key]=(pr[key]||0)+1; }); });
+      Object.keys(pr).forEach(function(key){ if(pr[key]>=12){ var ab=key.split('|'); add(ab[0],'combo',ab[1]+'와 합작 '+pr[key]+'회'); add(ab[1],'combo',ab[0]+'와 합작 '+pr[key]+'회'); } });
+    }
   }
+  var sx=storyIndex()[no]; if(sx) Object.keys(sx.ev).forEach(function(n){ sx.ev[n].forEach(function(e){ add(n,e[0],e[1]); }); });
   Object.keys(out).forEach(function(n){ out[n].sort(function(a,b){return b.tier-a.tier;}); });
   _GB[no]=out; return out;
 }
 function badgeChips(list,max){
   if(!list || !list.length) return '';
-  var more=list.length-(max||9);
-  return list.slice(0,max||9).map(function(b){ var c=BADGE_TCOL[b.tier]; return '<span title="['+BADGE_TIER[b.tier]+'] '+b.t+' — '+b.d+'" style="display:inline-flex;align-items:center;gap:2px;font-size:9px;font-weight:800;color:'+c+';background:'+c+'14;border:1px solid '+c+'55;border-radius:9px;padding:0 5px;margin-left:3px;white-space:nowrap">'+b.i+' '+b.t+'</span>'; }).join('')+
+  // 2026-12-14: 배지를 전부 보여줌 — 앞쪽(max개)은 이름까지, 나머지는 아이콘만 (마우스를 올리면 설명)
+  var more=0, full=max||9;
+  return '<span style="display:inline-flex;flex-wrap:wrap;gap:2px 0;vertical-align:middle">'+list.map(function(b,i){ var c=BADGE_TCOL[b.tier], sty=isStoryBadge(b.id)?'dashed':'solid', tip='['+BADGE_TIER[b.tier]+'] '+b.t+' — '+b.d;
+    if(i<full) return '<span title="'+tip+'" style="display:inline-flex;align-items:center;gap:2px;font-size:9px;font-weight:800;color:'+c+';background:'+c+'14;border:1px '+sty+' '+c+'55;border-radius:9px;padding:0 5px;margin-left:3px;white-space:nowrap">'+b.i+' '+b.t+'</span>';
+    return '<span title="'+tip+'" style="display:inline-flex;align-items:center;justify-content:center;font-size:9px;min-width:16px;height:14px;background:'+c+'14;border:1px '+sty+' '+c+'55;border-radius:8px;margin-left:2px">'+b.i+'</span>'; }).join('')+'</span>'+
     (more>0?'<span title="'+list.slice(max).map(function(b){return b.t;}).join(', ')+'" style="font-size:9px;color:var(--muted);margin-left:3px">+'+more+'</span>':'');
 }
 function badgeCounts(){
@@ -2943,9 +2998,12 @@ function badgeDexHtml(){
   var c=badgeCounts();
   var h='<div class="card fi fi3" style="margin-top:14px"><div class="ct">🏷️ 경기 배지 도감 <span style="font-weight:400;font-size:11px;color:var(--muted);margin-left:6px">판마다 활약에 따라 붙는 배지 · 전체 기간 · 등급: 전설 > 영웅 > 희귀 > 일반</span></div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px">';
-  BADGE_DEF.slice().sort(function(a,b){return b[3]-a[3];}).forEach(function(b){
+  var defs=BADGE_DEF.filter(function(b){return b[5]!=='s';}).sort(function(a,b){return b[3]-a[3];}),
+      story=BADGE_DEF.filter(function(b){return b[5]==='s';}).sort(function(a,b){return b[3]-a[3];});
+  defs.concat([null]).concat(story).forEach(function(b){
+    if(!b){ h+='<div style="grid-column:1/-1;font-size:11px;font-weight:800;color:var(--text2);margin-top:6px">📖 스토리 배지 <span style="font-weight:400;color:var(--muted)">한 판이 아니라 흐름을 보는 배지 · 점선 테두리</span></div>'; return; }
     var o=c[b[0]]||{total:0,by:{}}, top=Object.keys(o.by).sort(function(x,y){return o.by[y]-o.by[x];}).slice(0,3), col=BADGE_TCOL[b[3]];
-    h+='<div style="background:var(--bg2);border:1px solid var(--dim);border-left:3px solid '+col+';border-radius:8px;padding:8px 10px">'+
+    h+='<div style="background:var(--bg2);border:1px '+(b[5]==='s'?'dashed':'solid')+' var(--dim);border-left:3px solid '+col+';border-radius:8px;padding:8px 10px">'+
       '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:16px">'+b[1]+'</span><b style="font-size:12px;color:var(--text2)">'+b[2]+'</b>'+
       '<span style="font-size:9px;font-weight:800;color:'+col+'">'+BADGE_TIER[b[3]]+'</span><span style="margin-left:auto;font-size:10px;color:var(--muted)">'+o.total+'회</span></div>'+
       '<div style="font-size:10px;color:var(--muted);margin:2px 0 3px">'+b[4]+'</div>'+
