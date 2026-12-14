@@ -3996,7 +3996,8 @@ function metricFirst(m){
   // 기준(이명우 확정): 지표별 1위는 최근 30경기 중 AWARD_FIRST_MIN판 이상 출전자만 대상.
   // 50게임 시점 7판(B안) 시험 적용 후 10판 유지로 확정. 팀 선발은 기존 포지션 워터폴 유지 — 목적이 다름.
   var mn = AWARD_FIRST_MIN;
-  var players = awardPlayers().filter(function(p){ return p.games >= mn || penExempt(p.name); });
+  var exM = ['kda','vspm','piwa'].indexOf(m.key)>=0;   // 판수 예외는 이 세 지표만 (2026-12-14)
+  var players = awardPlayers().filter(function(p){ return p.games >= mn || (exM && penExempt(p.name)); });
   if(!players.length) players = awardPlayers().filter(awardEligible);
   if(!players.length) players = awardPlayers();
   var sv = function(p){ return m.sortGetter ? m.sortGetter(p) : metricVal(p,m); };
