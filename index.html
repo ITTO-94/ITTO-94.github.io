@@ -558,7 +558,8 @@ var GRADE_RECENT_PEN = [[8,0],[6,0.15],[4,0.30],[2,0.50],[0,0.70]];   // [최근
 function recentPenalty(r){ for(var i=0;i<GRADE_RECENT_PEN.length;i++) if(r>=GRADE_RECENT_PEN[i][0]) return GRADE_RECENT_PEN[i][1]; return 0.7; }
 var GRADE_CUT = {OP:72, S:65, A:58, B:50, C:42, D:34};
 var GRADE_RECENT_WINDOW = 30;   // 리그 전체 최근 30경기
-var GRADE_PEN_EXEMPT = ['예담'];   // 판수·최근 출전 조건 미적용 (2026-12-14 운영자 지정)
+var GRADE_PEN_EXEMPT = ['예담'];   // 판수·최근 출전 조건 미적용 (2026-12-14 운영자 지정) — 종합등급·어워드 공통
+function penExempt(n){ return GRADE_PEN_EXEMPT.indexOf(n)>=0; }
 function recentGames(p){
   var nos = GAME_DETAILS.map(function(g){ return g.no; }).sort(function(a,b){ return b-a; }).slice(0, GRADE_RECENT_WINDOW);
   return GAME_DETAILS.filter(function(g){ return nos.indexOf(g.no) >= 0 && g.players.some(function(x){ return x.name === p.name; }); }).length;
@@ -2712,7 +2713,7 @@ function funAwardsHtml(){
   Object.keys(API_DETAILS).forEach(function(no){ var g=API_DETAILS[no];
     g.p.forEach(function(p){ if(isHidden(p.n)) return; var o=agg[p.n]=agg[p.n]||{g:0,sk:0,png:0,stl:0,fb:0,tur:0,wp:0,ssh:0,hs:0,mk3:0,ll:0,imm:0};
       o.g++; o.sk+=p.sk; o.png+=p.pngT; o.stl+=p.stl; o.fb+=(p.fb===2?1:0); o.tur+=p.tur; o.wp+=p.wp/(g.dur/60); o.ssh+=p.ssh; o.hs+=(p.pos==='UTILITY'?p.hs:0); o.sg=(o.sg||0)+(p.pos==='UTILITY'?1:0); o.mk3+=p.mk[1]+p.mk[2]+p.mk[3]; o.ll=Math.max(o.ll,p.ll); o.imm+=p.imm; }); });
-  var pool=Object.keys(agg).filter(function(n){return agg[n].g>=FUN_MIN;});
+  var pool=Object.keys(agg).filter(function(n){return agg[n].g>=FUN_MIN || (penExempt(n) && agg[n].g>0);});
   var defs=[
     ['🎯','스킬샷 저격수','판당 스킬샷 적중',function(o){return o.ssh/o.g;},1,'회'],
     ['🪢','CC 폭격기','판당 적 묶기',function(o){return o.imm/o.g;},1,'회'],
@@ -3021,7 +3022,7 @@ function apiAwardCardsHtml(){
     g.players.forEach(function(x){ if(isHidden(x.name)) return; var o=agg[x.name]=agg[x.name]||{g:0,ag:0,gd:0,gdn:0,obj:0,sk:0,wv:0,mit:0};
       o.g++; var a=ag?apiP(g.no,x.name):null; if(!a) return; o.ag++;
       if(typeof a.gd15==='number'){ o.gd+=a.gd15; o.gdn++; } o.obj+=a.drg+a.bar+a.her; o.sk+=a.sk; o.wv+=(a.wp+a.wk)/(ag.dur/60); o.mit+=a.mit/(ag.dur/60); }); });
-  var pool=Object.keys(agg).filter(function(n){ return agg[n].g>=AWARD_FIRST_MIN && agg[n].ag>=AWARD_FIRST_MIN; });
+  var pool=Object.keys(agg).filter(function(n){ return (agg[n].g>=AWARD_FIRST_MIN && agg[n].ag>=AWARD_FIRST_MIN) || (penExempt(n) && agg[n].ag>0); });
   var defs=[['🛣️ 라인전 지배자','15분 골드 차이',function(o){return o.gdn?o.gd/o.gdn:-1e9;},function(v){return (v>0?'+':'')+Math.round(v).toLocaleString();}],
             ['🐉 오브젝트 사령관','판당 용·바론·전령 관여',function(o){return o.obj/o.ag;},function(v){return (Math.round(v*10)/10)+'회';}],
             ['⚔️ 솔로킬','판당 솔로킬',function(o){return o.sk/o.ag;},function(v){return (Math.round(v*100)/100)+'회';}],
@@ -3050,7 +3051,7 @@ function monthlyMvpHtml(){
   var keys=Object.keys(months).sort().reverse().slice(0,4);
   var h='<div class="card fi fi2" style="margin-top:14px"><div class="ct">📅 이달의 선수 <span style="font-weight:400;font-size:11px;color:var(--muted);margin-left:6px">월별 MVP 최다 (동률이면 배지 점수 → CP) · 그달 3판 이상</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px">';
   keys.forEach(function(mk){
-    var M=months[mk], c=Object.keys(M).filter(function(n){return M[n].g>=3;}).sort(function(a,b){ var x=M[a],y=M[b]; return y.mvp-x.mvp || y.pts-x.pts || y.cp/y.g-x.cp/x.g; });
+    var M=months[mk], c=Object.keys(M).filter(function(n){return M[n].g>=3 || penExempt(n);}).sort(function(a,b){ var x=M[a],y=M[b]; return y.mvp-x.mvp || y.pts-x.pts || y.cp/y.g-x.cp/x.g; });
     var n=c[0]; if(!n) return; var o=M[n];
     h+='<div style="background:var(--bg2);border:1px solid var(--dim);border-radius:9px;padding:10px;text-align:center;cursor:pointer" onclick="goPlayer(\''+n+'\')">'+
       '<div style="font-size:11px;font-weight:800;color:var(--gold)">'+(+mk.slice(5))+'월</div>'+
@@ -3995,7 +3996,7 @@ function metricFirst(m){
   // 기준(이명우 확정): 지표별 1위는 최근 30경기 중 AWARD_FIRST_MIN판 이상 출전자만 대상.
   // 50게임 시점 7판(B안) 시험 적용 후 10판 유지로 확정. 팀 선발은 기존 포지션 워터폴 유지 — 목적이 다름.
   var mn = AWARD_FIRST_MIN;
-  var players = awardPlayers().filter(function(p){ return p.games >= mn; });
+  var players = awardPlayers().filter(function(p){ return p.games >= mn || penExempt(p.name); });
   if(!players.length) players = awardPlayers().filter(awardEligible);
   if(!players.length) players = awardPlayers();
   var sv = function(p){ return m.sortGetter ? m.sortGetter(p) : metricVal(p,m); };
