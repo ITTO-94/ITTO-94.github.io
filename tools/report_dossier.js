@@ -35,7 +35,15 @@ function opt(k){ const i=args.indexOf(k); return i>=0?args[i+1]:null; }
    // champs
    var cm={}; rows.forEach(function(r){var c=r.p.champ+'('+PK[r.p.pos]+')'; var o=cm[c]=cm[c]||{g:0,w:0,cp:0,k:0,d:0,a:0}; o.g++; if(r.p.team==='win')o.w++; o.cp+=r.p.cp;o.k+=r.p.k;o.d+=r.p.d;o.a+=r.p.a;});
    L.push('챔프: '+Object.keys(cm).sort(function(a,b){return cm[b].g-cm[a].g||cm[b].w-cm[a].w}).slice(0,7).map(function(c){var o=cm[c];return c+' '+o.g+'전'+o.w+'승 CP'+(o.cp/o.g).toFixed(2)+' '+(o.k/o.g).toFixed(1)+'/'+(o.d/o.g).toFixed(1)+'/'+(o.a/o.g).toFixed(1)}).join('; '));
-   try{ var r6=radar6(n); L.push('레이더6: '+JSON.stringify(r6)); }catch(e){}
+   try{ var r6=radar6(n); L.push('레이더8: '+JSON.stringify(r6)); }catch(e){}
+   // 2026-12-14 확장: 승률 기여도·명장면·멘탈/클러치 통산 기록
+   try{ var wsum=0,wn=0,best=null;
+     GAME_DETAILS.forEach(function(g){ if(!apiG(g.no)) return; if(!g.players.some(function(x){return x.name===n;})) return; var w=wpaOf(g.no)[n]||0; wsum+=w; wn++; if(!best||w>best.v) best={v:w,no:g.no}; });
+     if(wn) L.push('승률 기여도: 판당 '+(wsum/wn).toFixed(1)+'%p ('+wn+'판) · 최고 #'+best.no+' '+best.v.toFixed(1)+'%p');
+     var T=_apiTotals(n); L.push('멘탈·클러치 통산: 구사일생 '+(T.sdh+T.tlds)+' · 수적 열세 킬 '+T.onk+' · 아군 구출 '+T.sav+' · 역전 장로 '+T.edos);
+     var mm=[]; GAME_DETAILS.forEach(function(g){ if(!g.players.some(function(x){return x.name===n;})) return; wpMoments(g.no,3).forEach(function(m){ if(m.desc.indexOf(n)>=0) mm.push('#'+g.no+' '+m.t+'분 '+(m.d>0?'+':'')+m.d.toFixed(0)+'%p ('+m.desc+')'); }); });
+     if(mm.length) L.push('명장면 관여: '+mm.slice(-4).join(' / '));
+   }catch(e){}
    // scouting ranks main pos & other pos with >=3 games
    Object.keys(pr).filter(function(k){return pr[k].g>=3}).forEach(function(pos){
      var good=[],bad=[]; Object.keys(SC2_DEF).forEach(function(m){ try{ if(sc2Neutral(pos,m)) return; var x=sc2Rank(n,pos,m,true); if(!x) return;

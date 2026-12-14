@@ -122,21 +122,31 @@ def _api_feats(no,name):
     m=a['dur']/60 or 1
     return dict(lane=(q.get('gd15') or 0)+(q.get('xpd15') or 0)*0.5,
                 obj=(q.get('drg') or 0)+(q.get('her') or 0)+(q.get('bar') or 0)*2+(q.get('tk') or 0)*0.5,
-                vis=((q.get('cw') or 0)*2+(q.get('wk') or 0))/m, pick=(q.get('imm') or 0)/m, dead=(q.get('tdd') or 0)/m)
+                vis=((q.get('cw') or 0)*2+(q.get('wk') or 0))/m, pick=(q.get('imm') or 0)/m, dead=(q.get('tdd') or 0)/m,
+                # 2026-12-14 확장 API (CP v3b · CP_V3B_FROM 경기부터): 라인전 우위 판정·최대 CS/레벨 차, 수적 열세 킬·구출·CC 버티기, 제어 와드 유지·20분 전 와드 제거
+                lane2=(q.get('lpa') or 0)+(q.get('mcs') or 0)/50+(q.get('mlv') or 0)/5,
+                clu=(q.get('onk') or 0)+(q.get('sav') or 0)*0.5+(q.get('s3i') or 0)*0.1,
+                vis2=(q.get('cwc') or 0)+(q.get('wt20') or 0)/10)
 _F3=[(r,_api_feats(r[45],r[9])) for r in _CPROWS]
 _F3=[(r,f) for r,f in _F3 if f]
 _ST3={}
 for _p in POSO:
     _fs=[f for r,f in _F3 if r[8]==_p]
     _ST3[_p]={}
-    for k in ('lane','obj','vis','pick','dead'):
+    for k in ('lane','obj','vis','pick','dead','lane2','clu','vis2'):
         if not _fs: _ST3[_p][k]=(0,1); continue
         mu=sum(f[k] for f in _fs)/len(_fs); sd=(sum((f[k]-mu)**2 for f in _fs)/len(_fs))**0.5 or 1
         _ST3[_p][k]=(mu,sd)
 _CPREF=sum(r[33] for r in _CPROWS)/len(_CPROWS) if _CPROWS else 4.5
+# CP v3b (2026-12-14 이명우 확정 · 다음 경기부터): API 점수 25% 안에 확장 지표 추가 — 지난 경기 CP는 그대로
+CP_V3B_FROM=60
+def _w3(pos,no):
+    w=dict(CP3W[pos])
+    if no>=CP_V3B_FROM: w.update(lane2=w['lane']*0.5, vis2=w['vis']*0.5, clu=0.4)
+    return w
 for r,f in _F3:
     if r[45] and r[45]>=CP_V3_FROM:
-        w=CP3W[r[8]]; tot=sum(w.values()); sc=0
+        w=_w3(r[8],r[45]); tot=sum(w.values()); sc=0
         for k,wk in w.items():
             mu,sd=_ST3[r[8]][k]; z=(f[k]-mu)/sd
             if k=='dead': z=-z

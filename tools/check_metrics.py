@@ -7,7 +7,9 @@ import json, os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 R = json.load(open(os.path.join(ROOT, 'data/metric_registry.json'), encoding='utf-8'))
 D = json.load(open(os.path.join(ROOT, 'data/api_details.json'), encoding='utf-8'))
-SRC = {'site': open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(),
+# 사이트에 주입된 데이터 덩어리(아주 긴 줄)는 빼고 코드만 검사
+_strip = lambda t: '\n'.join(l for l in t.split('\n') if len(l) < 20000)
+SRC = {'site': _strip(open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()),
        'cp': open(os.path.join(ROOT, 'scripts/hush_stats.py'), encoding='utf-8').read()}
 stored = set()
 for g in D.values():
@@ -26,7 +28,7 @@ for k, e in F.items():
             (todo if st == 'planned' else errs).append(f'{k} ({e["label"]}) → {u} 에서 아직 안 씀' + (f' · 예정: {", ".join(e.get("to", []))}' if e.get('to') else ''))
 for k, e in R.get('derived', {}).items():
     if k.startswith('_'): continue
-    if e.get('status') == 'planned' and k not in SRC['site']: todo.append(f'[계산 지표] {k} ({e["label"]}) · 예정: {", ".join(e.get("to", []))}')
+    if k not in SRC['site']: (todo if e.get('status') == 'planned' else errs).append(f'[계산 지표] {k} ({e["label"]}) · 예정: {", ".join(e.get("to", []))}')
 if R.get('frames', {}).get('status') == 'planned' and 'frames.json' not in SRC['site']:
     todo.append('[frames] 선수별 분당 데이터 → ' + ', '.join(R['frames']['to']))
 print(f'■ 저장 항목 {len(stored)}개 · 등록 {len(F)}개')

@@ -112,6 +112,11 @@ def main():
             print('오늘의 경기 →', last['date'])
     for k in ['PLAYERS', 'GAMES', 'GAME_DETAILS', 'MATCHUPS', 'CHAMP_STATS', 'ELO_HISTORY']:
         s = put(s, k, b[k])
+    # 블루 진영 선수 (킬 좌표를 진영 기준으로 읽기 위함: 침투조 배지·킬/데스 지도)
+    try:
+        for gg in json.load(open(os.path.join(DATA, 'games.json'), encoding='utf-8')):
+            if str(gg['no']) in details: details[str(gg['no'])]['bl'] = [p['name'] for p in gg['t1']]
+    except Exception as e: print('진영 정보 생략:', e)
     s = put(s, 'API_DETAILS', details)
     # 선수 분석 리포트 · Just Joke: data/ 에 파일이 있으면 그 내용으로 교체 (Claude가 쓴 글을 index.html 수정 없이 반영)
     for fn, var in [('reports.json', 'PLAYER_REPORTS'), ('just_joke.json', 'JUST_JOKE')]:

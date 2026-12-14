@@ -123,7 +123,7 @@
   },
   "ft": {
    "label": "첫 포탑",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -274,7 +274,7 @@
   },
   "pl": {
    "label": "포탑 방패 채굴",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -318,7 +318,7 @@
   },
   "lpa": {
    "label": "라인전 우위 (라이엇 판정)",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site",
     "cp"
@@ -332,18 +332,12 @@
   },
   "elpa": {
    "label": "초반 라인전 우위",
-   "status": "planned",
-   "uses": [
-    "site"
-   ],
-   "to": [
-    "sc2",
-    "radar:라인전"
-   ]
+   "status": "unused",
+   "note": "라인전 우위 판정(lpa)과 겹쳐 lpa만 씀"
   },
   "mcs": {
    "label": "맞라인 최대 CS 차",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -355,7 +349,7 @@
   },
   "mlv": {
    "label": "맞라인 최대 레벨 차",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -366,7 +360,7 @@
   },
   "lm10": {
    "label": "10분 미니언",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -376,7 +370,7 @@
   },
   "jcs10": {
    "label": "10분 정글 CS",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -386,7 +380,7 @@
   },
   "ejm": {
    "label": "상대 정글 몬스터 처치",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -397,7 +391,7 @@
   },
   "tbjs": {
    "label": "정글 생성 전 킬 관여",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -407,7 +401,7 @@
   },
   "vsa": {
    "label": "맞라인 대비 시야 점수 우위",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -418,7 +412,7 @@
   },
   "onk": {
    "label": "수적 열세 킬",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site",
     "cp"
@@ -431,7 +425,7 @@
   },
   "sdh": {
    "label": "체력 한 자릿수 생존",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -442,7 +436,7 @@
   },
   "tlds": {
    "label": "큰 피해 받고 생존",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -452,7 +446,7 @@
   },
   "s3i": {
    "label": "한타에서 CC 3번 맞고 생존",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -462,7 +456,7 @@
   },
   "edos": {
    "label": "상대 영혼 상태에서 장로",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -473,7 +467,7 @@
   },
   "fla": {
    "label": "무손실 에이스",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -483,17 +477,12 @@
   },
   "mkd": {
    "label": "최대 킬 열세",
-   "status": "planned",
-   "uses": [
-    "site"
-   ],
-   "to": [
-    "radar:멘탈"
-   ]
+   "status": "unused",
+   "note": "팀 단위 값이라 개인 멘탈 지표로 쓰기 어려움 — 역전력(cb15)으로 대신"
   },
   "kut": {
    "label": "아군 포탑 아래 킬",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -503,7 +492,7 @@
   },
   "knt": {
    "label": "적 포탑 근처 킬 (다이브)",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -513,13 +502,8 @@
   },
   "qsk": {
    "label": "빠른 솔로킬",
-   "status": "planned",
-   "uses": [
-    "site"
-   ],
-   "to": [
-    "sc2"
-   ]
+   "status": "unused",
+   "note": "52판 중 6번뿐이라 솔로킬(sk)로 대신 봄"
   },
   "ace15": {
    "label": "15분 전 에이스",
@@ -528,7 +512,7 @@
   },
   "cwc": {
    "label": "강가·상대 진영 제어 와드 유지율",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site",
     "cp"
@@ -543,7 +527,7 @@
   },
   "wt20": {
    "label": "20분 전 와드 제거",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -554,7 +538,7 @@
   },
   "ehs": {
    "label": "실질 회복·보호막",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -565,7 +549,7 @@
   },
   "bs": {
    "label": "버프 스틸",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -575,7 +559,7 @@
   },
   "iak": {
    "label": "아군과 묶고 잡은 킬",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -586,7 +570,7 @@
   },
   "pka": {
    "label": "아군과 함께 끊은 킬",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -596,7 +580,7 @@
   },
   "kah": {
    "label": "매복 킬",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -611,7 +595,7 @@
   },
   "dtp": {
    "label": "팀 받은 피해 비중",
-   "status": "planned",
+   "status": "used",
    "uses": [
     "site"
    ],
@@ -622,7 +606,7 @@
  },
  "frames": {
   "label": "선수별 분당 골드·경험치·CS·위치 (data/frames.json)",
-  "status": "planned",
+  "status": "used",
   "uses": [
    "site"
   ],
@@ -637,40 +621,50 @@
  },
  "derived": {
   "_doc": "API 원본이 아닌 계산 지표 (레이더 멘탈·클러치 축)",
-  "comeback15": {
+  "cb15": {
    "label": "역전력: 15분 열세 판 승률",
-   "status": "planned",
+   "status": "used",
    "to": [
     "radar:멘탈"
    ]
   },
-  "close15": {
+  "hd15": {
    "label": "굳히기: 15분 우세 판 승률",
-   "status": "planned",
+   "status": "used",
    "to": [
     "radar:멘탈"
    ]
   },
   "tilt": {
    "label": "틸트 저항: 진 다음 판 CP 변화",
-   "status": "planned",
+   "status": "used",
    "to": [
     "radar:멘탈"
    ]
   },
   "steady": {
    "label": "기복 (CP 표준편차, 낮을수록 좋음)",
-   "status": "planned",
+   "status": "used",
    "to": [
     "radar:멘탈"
    ]
   },
-  "clutchwr": {
+  "clw": {
    "label": "25분 접전 승률·CP",
-   "status": "planned",
+   "status": "used",
    "to": [
     "radar:클러치",
-    "badge:클러치"
+    "award:클러치상"
+   ]
+  },
+  "wpaOf": {
+   "label": "승률 기여도 (WPA)",
+   "status": "used",
+   "to": [
+    "경기 상세",
+    "오늘의 경기",
+    "어워드",
+    "리포트 근거"
    ]
   }
  }
