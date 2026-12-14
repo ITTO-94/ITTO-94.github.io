@@ -959,9 +959,12 @@ var CHAMP_FACE_X = {"Aatrox":0.45,"Ahri":0.5,"Akali":0.45,"Alistar":0.6,"Ambessa
 function awFocus(){
   var els=document.querySelectorAll('.aw-im[data-fx]');
   for(var i=0;i<els.length;i++){ var e=els[i], W=e.clientWidth, H=e.clientHeight; if(!W||!H) continue;
-    var s=Math.max(W/308, H/560), sw=308*s, fx=parseFloat(e.getAttribute('data-fx'))||0.5;
+    var IW=parseFloat(e.getAttribute('data-iw'))||308, IH=parseFloat(e.getAttribute('data-ih'))||560, fy=e.getAttribute('data-fy');
+    var s=Math.max(W/IW, H/IH), sw=IW*s, sh=IH*s, fx=parseFloat(e.getAttribute('data-fx'))||0.5;
     var x=Math.max(W-sw, Math.min(0, W/2 - fx*sw));
-    e.style.backgroundPosition=Math.round(x)+'px 42%'; }
+    if(fy===null){ e.style.backgroundPosition=Math.round(x)+'px 42%'; continue; }
+    var y=Math.max(H-sh, Math.min(0, H*0.35 - parseFloat(fy)*sh));   // 직접 올린 가로 그림: 얼굴 기준으로 맞춤
+    e.style.backgroundSize=Math.round(sw)+'px '+Math.round(sh)+'px'; e.style.backgroundPosition=Math.round(x)+'px '+Math.round(y)+'px'; }
 }
 window.addEventListener('resize', function(){ if(document.querySelector('.aw-im')) awFocus(); });
 // POS_KR 조기 정의 (초기 renderPlayer가 스카우트 섹션보다 먼저 실행되므로 필수)
@@ -1657,7 +1660,7 @@ function renderPlayer() {
 function radarGrade(sc,keys,cat){ if(keys.indexOf('라인전')>=0) return r6grade(sc); var c=pgradeCuts()[cat]; return c?pgrd(sc,c):r6grade(sc); }
 function drawRadar(cats,keys,colors){
   var cv=document.getElementById('rc');if(!cv)return;
-  var n=keys.length, ctx=cv.getContext('2d'),W=240,H=230,cx=120,cy=n>5?110:118,R=n>5?74:80;
+  var n=keys.length, ctx=cv.getContext('2d'),W=240,H=230,cx=120,cy=n>5?106:118,R=n>5?72:80;
   ctx.setTransform(2,0,0,2,0,0);
   ctx.clearRect(0,0,W,H);
   var vals=keys.map(function(k){return cats[k]/100;});
@@ -1669,7 +1672,7 @@ function drawRadar(cats,keys,colors){
 }
 function drawMiniRadar(cvId,cats,keys,colors){
   var cv=document.getElementById(cvId);if(!cv)return;
-  var ctx=cv.getContext('2d'),W=190,H=168,n=keys.length,cx=95,cy=n===6?84:86,R=n===6?50:54;
+  var ctx=cv.getContext('2d'),W=190,H=168,n=keys.length,cx=95,cy=n===6?84:n>6?80:86,R=n===6?50:n>6?50:54;
   ctx.setTransform(2,0,0,2,0,0);
   ctx.clearRect(0,0,W,H);
   var vals=keys.map(function(k){return cats[k]/100;});
@@ -4476,8 +4479,11 @@ function renderAward(){
         var mcs = posChamps(p.name, ps).slice(0,AW_MOST);
         var strips = mcs.map(function(mc){
           var c=mc[0], st=playerChampStatPos(p.name, c, ps), id=CMAP[c]||CMAPN[String(c).replace(/\s+/g,'')];
-          var img = id ? 'background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/loading/'+id+'_0.jpg)' : 'background:#2a3340';
-          return '<div class="aw-st" title="'+c+' '+st.games+'전 '+st.wins+'승 '+st.losses+'패"><div class="aw-im" data-fx="'+(CHAMP_FACE_X[id]||0.5)+'" style="'+img+'"></div><div class="aw-lb">'+
+          // 챔피언 주인 헤더와 같은 일러스트: 직접 올린 그림(CHAMP_ART) → 지정 스킨(CHAMP_SKIN) → 기본 로딩 일러스트
+          var ca=id&&CHAMP_ART[id], img, dat;
+          if(ca){ img='background-image:url('+ca.src+')'; dat=' data-fx="'+ca.f[0]+'" data-fy="'+ca.f[1]+'" data-iw="'+ca.w+'" data-ih="'+ca.h+'"'; }
+          else { img = id ? 'background-image:url(https://ddragon.leagueoflegends.com/cdn/img/champion/loading/'+id+'_'+(CHAMP_SKIN[id]||0)+'.jpg)' : 'background:#2a3340'; dat=' data-fx="'+(CHAMP_FACE_X[id]||0.5)+'"'; }
+          return '<div class="aw-st" title="'+c+' '+st.games+'전 '+st.wins+'승 '+st.losses+'패"><div class="aw-im"'+dat+' style="'+img+'"></div><div class="aw-lb">'+
             '<span class="aw-rec"><em class="w">'+st.wins+'W</em> <em class="l">'+st.losses+'L</em></span><span class="aw-pct">'+st.wr+'%</span></div></div>';
         }).join('');
         h += '<div class="aw-cd" style="border-color:'+accent+'55" onclick="goPlayer(\''+p.name+'\')">'+
