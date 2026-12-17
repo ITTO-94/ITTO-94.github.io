@@ -119,7 +119,7 @@ def main():
     except Exception as e: print('진영 정보 생략:', e)
     s = put(s, 'API_DETAILS', details)
     # 선수 분석 리포트 · Just Joke: data/ 에 파일이 있으면 그 내용으로 교체 (Claude가 쓴 글을 index.html 수정 없이 반영)
-    for fn, var in [('reports.json', 'PLAYER_REPORTS'), ('just_joke.json', 'JUST_JOKE')]:
+    for fn, var in [('reports.json', 'PLAYER_REPORTS'), ('just_joke.json', 'JUST_JOKE'), ('tournament.json', 'TOURNAMENT')]:
         fp = os.path.join(DATA, fn)
         if os.path.exists(fp):
             s = put(s, var, json.load(open(fp, encoding='utf-8')))

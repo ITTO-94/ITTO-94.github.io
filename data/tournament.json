@@ -1,0 +1,266 @@
+{
+ "name": "HUSH CUP",
+ "sample": true,
+ "desc": "내전 멤버 대상 소규모 사설 대회 — 팀 시뮬레이터 (샘플)",
+ "teamSize": 5,
+ "cap": 200,
+ "formula": {
+  "seedBase": 20,
+  "seedDiv": 150,
+  "eloDiv": 25,
+  "eloCap": 6,
+  "eloFullGames": 20,
+  "round": 0.5
+ },
+ "grades": [
+  [
+   "GOD",
+   60
+  ],
+  [
+   "S+",
+   52
+  ],
+  [
+   "S",
+   45
+  ],
+  [
+   "A",
+   38
+  ],
+  [
+   "B",
+   31
+  ],
+  [
+   "C",
+   0
+  ]
+ ],
+ "rules": {
+  "offrole": -3,
+  "subrole": -1,
+  "stackGrade": "S+",
+  "stackMax": 2,
+  "stackPenalty": 3
+ },
+ "players": [
+  {
+   "name": "윤경",
+   "main": "JUG",
+   "sub": "",
+   "seed": 6575,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "호진",
+   "main": "TOP",
+   "sub": "",
+   "seed": 4845,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "재우",
+   "main": "ADC",
+   "sub": "",
+   "seed": 4762,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "승해",
+   "main": "JUG",
+   "sub": "MID",
+   "seed": 4585,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "진영",
+   "main": "MID",
+   "sub": "SUP",
+   "seed": 4100,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "용인",
+   "main": "TOP",
+   "sub": "MID",
+   "seed": 3600,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "현준",
+   "main": "MID",
+   "sub": "TOP",
+   "seed": 3300,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "포멩",
+   "main": "TOP",
+   "sub": "SUP",
+   "seed": 3250,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "라불",
+   "main": "MID",
+   "sub": "",
+   "seed": 3200,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "백호",
+   "main": "JUG",
+   "sub": "MID",
+   "seed": 3100,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "대현",
+   "main": "SUP",
+   "sub": "",
+   "seed": 3100,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "수민",
+   "main": "ADC",
+   "sub": "",
+   "seed": 3100,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "해람",
+   "main": "SUP",
+   "sub": "TOP",
+   "seed": 3100,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "해일",
+   "main": "SUP",
+   "sub": "JUG",
+   "seed": 3050,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "비비",
+   "main": "TOP",
+   "sub": "",
+   "seed": 2900,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "이또",
+   "main": "ADC",
+   "sub": "SUP",
+   "seed": 2800,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "은환",
+   "main": "MID",
+   "sub": "",
+   "seed": 2213,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "동우",
+   "main": "JUG",
+   "sub": "MID",
+   "seed": 1900,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "강린",
+   "main": "MID",
+   "sub": "SUP",
+   "seed": 1607,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "하민",
+   "main": "SUP",
+   "sub": "",
+   "seed": 1600,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "시연",
+   "main": "ADC",
+   "sub": "TOP",
+   "seed": 1500,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "대혁",
+   "main": "MID",
+   "sub": "TOP",
+   "seed": 1446,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "생불",
+   "main": "ADC",
+   "sub": "JUG",
+   "seed": 1400,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "관모",
+   "main": "JUG",
+   "sub": "",
+   "seed": 1400,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "영준",
+   "main": "JUG",
+   "sub": "",
+   "seed": 1030,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "지우",
+   "main": "SUP",
+   "sub": "",
+   "seed": 1000,
+   "peak": null,
+   "cur": null
+  },
+  {
+   "name": "진우",
+   "main": "MID",
+   "sub": "ADC",
+   "seed": 874,
+   "peak": null,
+   "cur": null
+  }
+ ]
+}
