@@ -5661,7 +5661,7 @@ function renderScout(){
   var phase = mg.length ? '경기 종료 · '+mg.length+'경기 완료' : '경기 전 · 사전 분석';
   var md=(typeof MATCHDAY!=='undefined'&&MATCHDAY.power)?MATCHDAY.power:null;
   var h='';
-  h+='<div class="hero"><img class="hero-logo" src="assets/hush_logo.webp" alt="HUSH.GG Silent Night"><div class="hero-t">🎮 오늘의 경기</div>'+
+  h+='<div class="hero"><img class="hero-logo" src="assets/hush_logo_xmas.webp" alt="HUSH.GG Christmas Edition"><div class="hero-t">🎮 오늘의 경기</div>'+
     '<div class="hero-s"><b style="color:'+(mg.length?'var(--green)':'var(--gold)')+'">'+phase+'</b> · '+TEAMS.src+' · 총 '+GAMES.length+'게임 데이터 기준</div>'+
     '<button class="btn" style="margin-top:8px" onclick="scToggleEdit()">✏️ 팀 편집 / 링크 공유</button></div>';
   h+=editSection();
