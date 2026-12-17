@@ -48,6 +48,42 @@ body{background:linear-gradient(180deg,#eeedf4 0%,#f3f1f0 420px,var(--bg) 100%) 
 .hero .hero-t{font-family:'Noto Serif KR',serif;font-weight:700;color:#1b2352;letter-spacing:2px;}
 @media (max-width:768px){.logo-img{height:30px;}.hero-logo{max-width:260px;}}
 
+/* ═══ 크리스마스 테마 (Burgundy · Pine · Gold) 2026-12-17 — 이 블록만 지우면 위 겨울 테마로 돌아감 ═══ */
+:root{--bg:#3a0e0e;--bg1:#fffaf2;--card:#fffaf2;--bg2:#f8eee2;--bg3:#f0dfcc;--border:#e6d2bb;--dim:#efe0cd;
+  --gold:#a8741a;--red:#b5232c;--green:#1d6b4b;--text:#5b4239;--text2:#2d1511;--muted:#9a8279;
+  --xm-navy:#2a0808;--xm-navy2:#4d1013;--xm-gold:#e0bf78;--xm-lav:#f1d9c7;}
+body{background:
+  radial-gradient(1.4px 1.4px at 8% 12%,rgba(255,240,220,.55),transparent),radial-gradient(1px 1px at 23% 34%,rgba(255,255,255,.4),transparent),
+  radial-gradient(1.6px 1.6px at 37% 8%,rgba(224,191,120,.6),transparent),radial-gradient(1px 1px at 52% 27%,rgba(255,255,255,.35),transparent),
+  radial-gradient(1.3px 1.3px at 68% 15%,rgba(255,240,220,.5),transparent),radial-gradient(1px 1px at 81% 38%,rgba(255,255,255,.35),transparent),
+  radial-gradient(1.6px 1.6px at 93% 10%,rgba(224,191,120,.55),transparent),
+  linear-gradient(180deg,#2b0a0a 0%,#3d0f10 520px,#451213 100%) fixed;}
+.nav{background:linear-gradient(180deg,#260707 0%,#4a0f12 100%);box-shadow:0 6px 22px rgba(0,0,0,.35);}
+.nav::after{background:linear-gradient(90deg,transparent,rgba(224,191,120,.85) 20%,rgba(224,191,120,.85) 80%,transparent);}
+.nav-tab{color:#e5c9bb;} .nav-tab:hover{color:#fff;}
+.sel-label{color:#e5c9bb;} .nsel{border-color:rgba(224,191,120,.45);}
+.card{box-shadow:0 2px 10px rgba(20,0,0,.28);border-color:#ead8c2;}
+.hero .hero-t{color:#5a1216;}
+.ph-sub{text-shadow:0 0 10px var(--card),0 0 4px var(--card),0 0 2px var(--card);}
+.aw-cd{background:linear-gradient(180deg,var(--bg2),#f3e3d0);}
+/* 본문은 버건디 배경 위 아이보리 종이 판 — 페이지 위 글씨가 전부 원래처럼 밝은 바탕에 놓이게 */
+.page.on{background:linear-gradient(180deg,#f7ecdc 0%,#f4e6d2 100%);border-radius:18px;margin-top:18px;margin-bottom:34px;box-shadow:0 12px 40px rgba(0,0,0,.38);border:1px solid rgba(224,191,120,.45);}
+.pw-bar{background:rgba(51,104,160,.14);}
+.ph{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 10px rgba(20,0,0,.28);overflow:hidden;}
+@media (max-width:768px){.ph.ph-has-art{padding-left:12px;padding-right:12px;}}
+/* 오너먼트 장식 (화면 양옆, 클릭 방해 없음) */
+.xm-orn{position:absolute;top:0;pointer-events:none;z-index:2;display:flex;gap:22px;}
+.xm-orn.l{left:230px}.xm-orn.r{left:340px}
+.xm-orn i{display:block;width:1px;background:linear-gradient(180deg,rgba(224,191,120,0),rgba(224,191,120,.75));position:relative;animation:xmSway 6s ease-in-out infinite;transform-origin:top center;}
+.xm-orn i::after{content:'';position:absolute;left:50%;bottom:-11px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd9d9 0 12%,#c8262f 40%,#7d1016 100%);box-shadow:0 2px 6px rgba(0,0,0,.4);}
+.xm-orn i.g::after{background:radial-gradient(circle at 35% 30%,#fff3d6 0 12%,#d7b36a 42%,#8a6420 100%);}
+.xm-orn i.p::after{background:radial-gradient(circle at 35% 30%,#d9f3e6 0 12%,#2a8a60 42%,#134b33 100%);}
+.xm-orn i::before{content:'';position:absolute;left:50%;bottom:1px;width:5px;height:3px;margin-left:-2.5px;background:#d7b36a;border-radius:1px;}
+@keyframes xmSway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@media (max-width:768px){.xm-orn{display:none}}
+@media (prefers-reduced-motion:reduce){.xm-orn i{animation:none}}
+
 /* PAGES */
 .page{display:none;max-width:1200px;margin:0 auto;padding:24px;}
 .page.on{display:block;}
@@ -393,7 +429,8 @@ body{background:linear-gradient(180deg,#eeedf4 0%,#f3f1f0 420px,var(--bg) 100%) 
 </head>
 <body>
 
-<div class="nav">
+
+<div class="nav"><div class="xm-orn l" aria-hidden="true"><i style="height:22px"></i><i class="g" style="height:40px;animation-delay:-2s"></i><i class="p" style="height:14px;animation-delay:-4s"></i></div><div class="xm-orn r" aria-hidden="true"><i class="g" style="height:30px;animation-delay:-1s"></i><i style="height:16px;animation-delay:-3s"></i><i class="p" style="height:36px;animation-delay:-5s"></i></div>
   <div class="logo" onclick="showPage('news')"><img class="logo-img" src="assets/hush_header.webp" alt="HUSH"><span class="logo-gg">.GG</span></div>
   <div class="nav-tabs">
     <div class="nav-tab" onclick="showPage('scout')">🎮 오늘의 경기</div>
